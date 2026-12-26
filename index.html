@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>목장 일지</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="목장 일지"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:title" content="목장 일지"><meta property="og:description" content="누르면 목장 일지가 열립니다">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:#171717;-webkit-text-size-adjust:100%}
+body{font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;line-height:1.5;font-size:16px}
+button,input{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;border-radius:0}
+button{cursor:pointer}
+
+.sh{--ink:#1b1d21;--pen:#1c3fae;--red:#b3321c;--line:#4a4f57;background:#fff;color:var(--ink);border:1px solid #c9ccd1;padding:14px 11px 11px;font-variant-numeric:tabular-nums}
+.tt{text-align:center;font-weight:800;font-size:20px;line-height:1.3}
+.st{text-align:center;font-size:14px;color:#5b5f66;margin:2px 0 10px}
+.dy{display:flex;align-items:center;justify-content:center}
+.dy button{width:48px;height:44px;font-size:23px;line-height:1}
+.dy button:disabled{color:#c3c6cb;cursor:default}
+.dy b{font-weight:600;min-width:116px;text-align:center}
+.bk{height:44px;font-size:14.5px;text-decoration:underline;text-underline-offset:3px;margin:-8px 0 -4px;padding-right:12px;display:block}
+.sh table{border-collapse:collapse;width:100%;table-layout:fixed}
+.sh th,.sh td{border:1px solid var(--line);padding:0;text-align:center;vertical-align:middle}
+.sh thead th{font-size:13.5px;font-weight:600;background:#f1f2f4;height:31px}
+.sh td.n{font-size:15.5px;font-weight:700}
+.sh td button{display:block;width:100%;min-height:46px}
+.sh td i{display:block;width:21px;height:21px;margin:auto;border:2.5px solid var(--pen);border-radius:50%}
+.sh td .w{color:var(--pen);font-size:14.5px}
+.sh td.t{text-align:left;padding:4px 6px;font-size:14px;line-height:1.35;color:var(--pen);height:46px}
+.sh .ab>td{background:#fdf0ec}
+.sh td .x{display:block;color:var(--red);font-size:14px;font-weight:700;line-height:1.2}.sh td .x u{display:block;text-decoration:none;font-size:12px;font-weight:600}
+.sh .pr{color:var(--ink)}.sh .pr b{font-weight:700}
+.sh [contenteditable]:focus{outline:2px solid var(--pen);outline-offset:-2px;background:#f5f7fe}
+.sh tfoot td{background:#f1f2f4;height:34px;font-size:15px;font-weight:700}
+.sh .past>td{text-align:left;background:#f5f7fe;padding:8px 8px 9px;font-size:14px;line-height:1.5}
+.past table{margin:3px 0 7px;background:#fff}
+.past .in th,.past .in td{font-size:11.5px;height:23px;font-weight:500;border-color:#9aa0a8}
+.past .in i{width:11px;height:11px;border-width:2px}
+.past h4{margin:0 0 2px;font-size:13.5px}
+.ask{background:#fff;border:1px solid #9aa0a8;color:var(--pen);padding:7px 8px;margin:0 0 7px;min-height:38px}
+.past p{margin:1px 0;display:flex;gap:7px}
+.past p b{flex:0 0 62px;font-weight:600}.past p em{flex:0 0 28px;font-style:normal;color:#5b5f66}
+.h3{font-size:14.5px;font-weight:700;margin:11px 0 4px}
+.bx{border:1px solid var(--line);padding:6px 9px;color:var(--pen);font-size:14.5px;line-height:1.5;min-height:56px}
+.nt{font-size:13px;color:#5b5f66;margin:7px 0 0;text-wrap:pretty}
+.tab{display:flex;margin-top:10px;border:1px solid var(--line)}
+.tab button{flex:1;height:46px;font-size:15px;font-weight:600;border-left:1px solid var(--line)}
+.tab button:first-child{border-left:0}
+.tab .on{background:var(--ink);color:#fff}
+.ro{background:#f1f2f4;border:1px solid var(--line);border-bottom:0;text-align:center;font-size:13.5px;padding:4px}
+.row td{height:48px}
+.row td button{min-height:47px;font-weight:700;font-size:15.5px}
+.row td.l button{text-align:left;padding-left:12px}
+.row td.v{font-size:16px}
+.red{color:var(--red)!important}
+.sm td{font-size:14.5px;height:44px}
+.sm td button{min-height:43px;font-size:15px;font-weight:700}
+.sm td.t{height:44px}
+.cv{padding:34px 22px 26px;text-align:center}
+.cv .in1{border:2px solid var(--ink);padding:30px 14px 26px}
+.cv .yr{font-size:17px;font-weight:600;letter-spacing:.06em}
+.cv .bg{font-size:29px;font-weight:800;line-height:1.3;margin:2px 0 26px}
+.cv .pn{position:relative;width:212px;margin:0 auto 6px}
+.cv .pn span{display:flex}.cv .pn span u{flex:1;height:54px;border:1px solid var(--line);margin-left:-1px;text-decoration:none;font-size:25px;font-weight:700;line-height:53px;color:var(--pen)}
+.cv .pn input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.cv .pn:focus-within u{border-color:var(--pen);box-shadow:inset 0 0 0 1px var(--pen)}
+.go{width:211px;height:48px;background:var(--ink);color:#fff;font-weight:700;margin-top:8px}
+.as td button{min-height:46px}
+
+.pt{margin-top:11px}
+.pt td button{min-height:44px;font-size:15px;font-weight:700}
+.miss{border:1.5px solid var(--red);color:var(--red);text-align:center;font-size:14.5px;font-weight:700;padding:5px;margin:0 0 10px}
+.see td.nm button{min-height:48px;font-size:15.5px;font-weight:700;line-height:1.2;padding:4px 0}
+.see td.nm small{display:block;font-size:12px;font-weight:500;color:#5b5f66;margin-top:1px}
+.al td.n{font-size:14.5px;height:30px}
+.al td.t{height:30px;padding:4px 6px}
+.al td i{width:15px;height:15px;border-width:2px}
+.al .x{font-size:13px!important;padding:3px 0}
+.al .gh td{background:#f1f2f4;padding:0 9px 0 0}
+.al .gh button{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-weight:700;font-size:15.5px;text-align:left;padding-left:9px}
+.al .gh button span{font-weight:500;font-size:13px;color:#3d4148}
+.gd{border:1px solid var(--pen);color:var(--pen);background:#f5f7fe;font-size:14px;line-height:1.5;padding:7px 10px;margin:0 0 10px;text-wrap:pretty}
+.sv.on{color:var(--pen);font-weight:700}
+.ch{margin:2px 0 -6px}
+.sh button:focus-visible{outline:2px solid var(--pen);outline-offset:-2px}
+@media(hover:hover){.sh td button:hover,.sh td[contenteditable]:hover{background:#eef2fd}.tab button:not(.on):hover,.pc .rt button:hover{background:#f1f2f4}}
+.pc{width:var(--W,1400px);padding:12px 14px 14px}
+.pc .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:10px}
+.pc .top .tab{margin:0;justify-self:start}
+.pc .top .tab button{flex:none;height:40px;padding:0 16px;font-size:15.5px}
+.pc .dy b{font-size:19px;min-width:132px}
+.pc .rt{justify-self:end;display:flex;align-items:center;gap:14px;font-size:15px}
+.pc .rt button{height:40px;padding:0 14px;border:1px solid var(--line);font-weight:600}
+.pc .cap{display:flex;align-items:baseline;gap:16px;margin:2px 0 7px}.pc .cap b{font-size:22px;font-weight:800}.pc .cap span{font-size:14.5px;color:#3d4148}
+.pc .bk{margin:-6px 0 -2px}
+.pc .card{width:380px;margin:18px auto 26px}
+.mine{display:flex;align-items:center;justify-content:center;gap:8px;height:40px;font-size:14.5px;cursor:pointer}.mine input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+.pc .nt{font-size:14.5px}
+.pc .lg thead th,.pc .mo thead th{height:34px;font-size:14.5px}
+.pc .lg td.n,.pc .mo td.n{font-size:17px}
+.pc .lg>tbody>tr>td.t{height:54px;font-size:16px;padding:5px 10px}
+.pc .lg td button{min-height:54px}.pc .lg td .w{font-size:16px}
+.pc .lg td .x{font-size:15px}.pc .lg td .x u{font-size:13px}
+.pc .pp{display:grid;grid-template-columns:3fr 2fr;gap:26px;padding:4px 6px}
+.pc .pp p{font-size:15px}.pc .pp p b{flex-basis:74px}.pc .pp p em{flex-basis:34px}
+.pc .past .in th,.pc .past .in td{font-size:13px;height:28px}
+.pc .mo td.t{font-size:15px;height:58px;padding:5px 9px}
+.pc .mo .abc{background:#fdf0ec}
+.pc .mo td.t div{display:flex;align-items:center;gap:10px}.pc .mo .mk{flex:0 0 36px;text-align:center}
+.pc .mo .mk i{width:18px;height:18px}.pc .mo tfoot td{font-size:14px;font-weight:600}
+.pc .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+.pc .g3 caption{text-align:left;font-weight:800;font-size:16.5px;padding-bottom:4px}
+.pc .as td button{min-height:42px}
+.pc .g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(322px,1fr));gap:9px 10px}
+.pc .tot{align-self:start}
+.pc .g4 caption{padding:0 0 3px;font-weight:800;font-size:16px;text-align:left}
+.pc .g4 caption button{font-weight:800;font-size:16px;height:26px;text-align:left}
+.pc .g4 caption button:hover,.pc .g4 .n button:hover{text-decoration:underline;text-underline-offset:3px}
+.pc .g4 caption span{float:right;font-weight:500;font-size:13px;color:#3d4148;line-height:26px}
+.pc .g4 thead th{font-size:12px;height:22px}
+.pc .g4 td.n button{min-height:36px;font-size:14px;font-weight:700}
+.pc .g4 td.t{font-size:13px;line-height:1.35;padding:2px 5px;height:37px}
+.pc .g4 td i{width:14px;height:14px;border-width:2px}
+.pc .g4 td .w,.pc .g4 td .x{font-size:13px}.pc .g4 td .x u{font-size:11.5px}
+.pc .g4 .sx{font-size:12px;font-weight:600}
+.pc .g4 .nil td{height:37px;color:var(--red);font-size:14px;font-weight:700}
+.pc .g4 .nil td.n{color:var(--ink)}
+.pc .g4 .tot td{height:38px;font-size:14px}.pc .g4 .tot td.t{font-size:13.5px;height:38px}
+@media(pointer:coarse){.pc .g4 td.n button,.pc .g4 caption button{min-height:44px}}
+.tight .g4 table:not(.tot) td.t br{display:none}
+.tight .g4 td.t,.tight .g4 .nil td{height:32px;line-height:1.28}.tight .g4 td.n button{min-height:31px}
+.tight .g4{gap:5px 10px}.tight .top{margin-bottom:4px}.tight.pc{padding:8px 14px 6px}
+.zm{overflow:hidden}
+.live .card{margin-top:56px}.live .sh{border:0;margin:0 auto}.live .ph{max-width:480px;}
+
+.cv.pw{padding:10px 0 2px}.pw label{display:block;font-size:14.5px;font-weight:700;margin-bottom:6px}
+.sh{position:relative}
+.ins{display:block;width:100%;height:50px;margin-top:12px;background:var(--ink);color:#fff;font-size:16px;font-weight:700}
+.ins:active{opacity:.75}
+.dn{margin-top:12px;border:1px solid var(--pen);background:#f5f7fe;color:var(--pen);font-size:14.5px;font-weight:700;text-align:center;padding:12px 6px}
+.ic{display:grid;place-content:center;flex:none;width:50px;height:50px;border-radius:12px;background:var(--ink);color:#fff;font-size:14px;font-weight:800;line-height:1.2;text-align:center}
+.scr{position:absolute;inset:0;background:rgba(20,22,26,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+.scr.lo{align-items:flex-end}
+.dl{background:#fff;border-radius:20px;padding:20px 20px 10px;width:100%;max-width:310px}
+.dl div{display:flex;align-items:center;gap:14px;font-size:18px}
+.dl p{display:flex;justify-content:flex-end;gap:6px;margin:16px 0 0}
+.dl p button{height:46px;padding:0 18px;font-size:16px;font-weight:700;color:var(--pen)}
+.bb{background:#fff;border-radius:16px;padding:13px 8px 13px 18px;width:100%;max-width:350px;display:flex;align-items:center;justify-content:space-between;font-size:17px;line-height:1.5}
+.bb svg{vertical-align:-3px;color:var(--pen)}
+.bb button{height:46px;padding:0 12px;font-size:15px;color:#5b5f66}
+.live .scr{position:fixed}
+
+.wait{text-align:center;padding:90px 20px 40px;font-size:16px;line-height:1.6;text-wrap:pretty}
+.wait b{display:block;font-size:20px;font-weight:800;margin-bottom:6px}
+.wait button{display:block;width:200px;height:48px;margin:18px auto 0;background:var(--ink);color:#fff;font-weight:700}
+.net{position:sticky;top:0;z-index:4;background:var(--ink);color:#fff;font-size:14.5px;font-weight:600;line-height:1.45;padding:9px 12px;margin:-14px -11px 12px;text-align:center;text-wrap:pretty}
+.pc .net{margin:-12px -14px 10px}
+.er{color:var(--red);font-size:14.5px;font-weight:700;margin:4px 0 0}
+.old{color:#5b5f66}
+[data-ph]:empty::before{content:attr(data-ph);color:#5b5f66}
+.mt{display:flex;align-items:center;justify-content:space-between}.mt .tt{flex:1}
+.mt button{width:44px;height:44px;font-size:23px;line-height:1}.mt button:disabled{color:#c3c6cb;cursor:default}
+.more{height:44px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.live .ph{padding-bottom:calc(11px + env(safe-area-inset-bottom))}
+.live .bb{margin-bottom:env(safe-area-inset-bottom)}
+.pc .mo td.t span:last-child{min-width:0;overflow-wrap:anywhere}
+</style></head><body class="live">
+<div class="sh" id="W"></div>
+<script>
+const BASE='https://script.google.com/macros/s/';
+const Q=new URLSearchParams(location.hash.slice(1));
+addEventListener('hashchange',()=>location.reload());
+const st=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}return''};
+const SRV=[Q.get('s'),st('mj:s')].find(x=>/^[\w-]+$/.test(x||''))||'';if(SRV)st('mj:s',SRV);
+const LS={get:k=>SRV?st('mj:'+SRV+':'+k):'',set(k,v){if(SRV)st('mj:'+SRV+':'+k,v||'')}};
+const KEY=SRV?Q.get('k')||LS.get('k'):'';if(KEY)LS.set('k',KEY);
+const API=BASE+SRV+'/exec';
+const HOW=['','전화','문자','만남'],NONE={a:null,q:0,c:0,t:'',pr:'',ask:''};
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let G=[],B=[],KIDS=[],LOWN=4,VIEW=false,WK=[],LAST=0,YEAR=0,R={};
+let pend={};try{pend=JSON.parse(LS.get('q')||'{}')}catch{}
+let seq=0,saved=0,sending=null,timer=0,wait=0,net='';
+const keep=()=>LS.set('q',Object.keys(pend).length?JSON.stringify(pend):'');
+const dn=i=>{const d=WK[i].split('-');return`${+d[1]}월 ${+d[2]}일`};
+const mon=i=>+WK[i].slice(5,7),MW=w=>WK.map((_,i)=>i).filter(i=>mon(i)===mon(w));
+async function call(body,opt={}){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({k:KEY,...body}),signal:c.signal,referrerPolicy:'no-referrer',...opt});
+    if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}
+}
+function take(r){
+  YEAR=r.year;VIEW=r.view;LOWN=r.low;KIDS=r.kids;R={};
+  WK=[];const t=new Date(Date.UTC(YEAR,0,1));t.setUTCDate(1+(7-t.getUTCDay())%7);
+  while(t.getUTCFullYear()===YEAR){WK.push(t.toISOString().slice(0,10));t.setUTCDate(t.getUTCDate()+7)}
+  LAST=Math.max(0,WK.filter(d=>d<=r.today).length-1);
+  r.rec.forEach(([id,d,a,q,c,t,pr,ask])=>{R[id+'|'+d]={a,q,c,t,pr,ask}});
+  for(const k in pend){const[id,d,p]=k.split('|');(R[id+'|'+d]=R[id+'|'+d]||{...NONE})[p]=pend[k].v}
+  G=r.groups;build();
+}
+function build(){B=G.map((n,g)=>({n,k:KIDS.filter(k=>k.g===g).map(k=>({...k,name:E(k.name),b:E(k.b),
+  w:WK.map(d=>R[k.id+'|'+d]||(R[k.id+'|'+d]={...NONE}))}))}))}
+function put(g,ki,w,p,v,who,ms){const k=B[g].k[ki];k.w[w][p]=v;
+  pend[`${k.id}|${WK[w]}|${p}`]={v,g,role:who.role,token:who.token||'',n:++seq};keep();clearTimeout(timer);timer=setTimeout(send,ms)}
+async function send(last){
+  clearTimeout(timer);if(sending&&!last)return;
+  const all=Object.keys(pend);if(!all.length){tell('');return}
+  const h=pend[all[0]],same=all.filter(k=>['g','role','token'].every(x=>pend[k][x]===h[x])).slice(0,200),n=same.map(k=>pend[k].n);
+  const ops=same.map(k=>{const[id,d,p]=k.split('|');return{id,d,p,v:pend[k].v}});
+  sending=1;tell('wait');
+  try{
+    const r=await call({op:'save',g:h.g,role:h.role,token:h.token,ops},last?{keepalive:true}:{});
+    if(r.err==='key'||r.err==='role'){sending=null;tell(r.err,h.role);return}
+    if(!r.ok)throw Error(r.err);
+    same.forEach((k,i)=>{if(pend[k]&&pend[k].n===n[i])delete pend[k]});saved++;keep();wait=0;sending=null;
+    if(r.bad.length){tell('no');reload(true);return}
+    if(Object.keys(pend).length)timer=setTimeout(send,300);else tell('ok');
+  }catch(e){sending=null;wait=Math.min(60,wait*2||4);tell('off');timer=setTimeout(send,wait*1000)}
+}
+addEventListener('online',()=>{wait=0;send()});
+addEventListener('visibilitychange',()=>{if(document.hidden){if(Object.keys(pend).length)send(true)}else reload()});
+const O=v=>v?'<i></i>':'',cnt=(ks,f)=>ks.filter(f).length;
+const run=(k,w)=>{let n=0;if(k.w[w].a!==0)return 0;for(let i=w;i>=0&&k.w[i].a!==1;i--)if(k.w[i].a===0)n++;return n};
+const AT=(k,w)=>{const a=k.w[w].a,n=run(k,w);return a===1?'<i></i>':a===0?`<span class="x">결석${n>1?`<u>${n}주째</u>`:''}</span>`:''};
+const TX=x=>[E(x.t),x.pr?`<span class="pr"><b>기도</b> ${E(x.pr)}</span>`:''].filter(Boolean).join(' <br>');
+const blank=x=>(VIEW||x.a===null)&&!x.q&&!x.c&&!x.t&&!x.pr&&!x.ask;
+const noYet=(g,w)=>g.k.length>0&&g.k.every(k=>blank(k.w[w]));
+const sumUp=(B,w)=>{const f=p=>B.reduce((s,g)=>s+cnt(g.k,k=>k.w[w][p]),0);return{all:B.reduce((s,g)=>s+g.k.length,0),a:f('a'),q:f('q'),c:f('c'),none:B.filter(g=>noYet(g,w)).map(g=>g.n)}};
+const first=(B,w)=>B.flatMap((g,gi)=>g.k.map((k,ki)=>({k,g,gi,ki,n:run(k,w),x:k.w[w]}))).filter(o=>o.n||o.x.pr).sort((a,b)=>b.n-a.n);
+function App(el){
+  const S={s:'wait',role:'목자',token:'',me:-1,g:-1,w:0,open:-1,all:false,gr:1,pin:'',need:'',perr:'',app:'',from:'',pc:false,st:'',msg:'',fail:''};
+  const LOW=()=>KIDS.filter(k=>k.gr>=1&&k.gr<=3).map(k=>({...k,name:E(k.name),to:k.g}));
+  const BACK={sum:'이번 주로',kids:'모든 아이로',summ:'이번 달로',others:'다른 목장으로'};
+  const wk=()=>`<div class="dy"><button data-w="-1" aria-label="지난 주" ${S.w?'':'disabled'}>‹</button><b>${dn(S.w)} 주일</b><button data-w="1" aria-label="다음 주" ${S.w<LAST?'':'disabled'}>›</button></div>`;
+  const tabs=()=>{const T=S.role==='목자'?[['log','이번 주'],['month','이번 달'],['others','다른 목장']]:[['sum','이번 주'],...(S.pc?[]:[['kids','모든 아이']]),['summ','이번 달'],...(S.role==='목사님'?[['assign','목장 배정']]:[])];
+    const c0=S.s==='log'&&S.from?S.from:S.s,cur=S.pc&&c0==='kids'?'sum':c0;return`<div class="tab">${T.map(([k,n])=>`<button class="${k===cur?'on':''}" data-s="${k}">${n}</button>`).join('')}</div>`};
+  const nine=k=>{const a=[...Array(9)].map((_,i)=>k.w[S.w-8+i]||NONE),t0=new Date(WK[S.w]+'T00:00:00Z').getTime();
+    const lab=a.map((_,i)=>{const t=new Date(t0+(i-8)*6048e5);return`${t.getUTCMonth()+1}/${t.getUTCDate()}`});
+    return`<table class="in"><colgroup><col style="width:32px"></colgroup><tr><th></th>${lab.map(x=>`<th>${x}</th>`).join('')}</tr>${[['출석','a'],['큐티','q'],['연락','c']].map(([n,p])=>`<tr><th>${n}</th>${a.map(x=>`<td>${O(x[p])}</td>`).join('')}</tr>`).join('')}</table>`};
+  const past=k=>{const a=[];for(let w=S.w-1;w>=0;w--){const x=k.w[w];if(x.t||x.pr)a.push([dn(w),x.a===1?'주일':HOW[x.c]||(x.a===0?'결석':''),(x.a===0&&x.c?'결석. ':'')+TX(x)])}
+    return(S.all?a:a.slice(0,5)).map(p=>`<p><b>${p[0]}</b><em>${p[1]}</em><span>${p[2]}</span></p>`).join('')+(a.length>5&&!S.all?`<button class="more" data-all="1">지난 이야기 ${a.length}개 모두 보기</button>`:'')||'<p><span class="old">아직 없습니다</span></p>'};
+  const missing=()=>{const m=sumUp(B,S.w).none;return m.length?`<div class="miss">아직 안 적은 목장: ${m.join(', ')}</div>`:''};
+  const last=k=>{const p=k.w[S.w-1];return p&&blank(k.w[S.w])?p:NONE};
+  const old=k=>{const p=last(k),f=v=>v?`<span class="old">지난주: ${E(v)}</span>`:'';return{pr:f(p.pr),ask:f(p.ask)}};
+  const ph=(k,p)=>last(k)[p]?` data-ph="지난주: ${E(last(k)[p])}"`:'';
+  const low=()=>{const r=B[S.g].k.map((k,i)=>{const x=k.w[S.w],o=old(k);return{k,i,x:{pr:E(x.pr)||o.pr,ask:E(x.ask)||o.ask}}}).filter(o=>o.x.pr||o.x.ask);
+    return`<colgroup><col style="width:58px"><col><col></colgroup><thead><tr><th>이름</th><th>기도할 것</th><th>다음에 물을 것</th></tr></thead><tbody>${r.map(({k,i,x})=>`<tr><td class="n"><button data-o="${i}">${k.name}</button></td><td class="t">${x.pr}</td><td class="t">${x.ask}</td></tr>`).join('')||'<tr><td colspan="3" style="height:44px;font-size:14px;color:#5b5f66">아직 적은 것이 없습니다</td></tr>'}</tbody>`};
+  const none=n=>`<tr><td colspan="${n}" class="old" style="height:60px;font-size:14.5px">아직 배정된 아이가 없습니다</td></tr>`;
+  const box=(i,p,l,v,ed)=>`<h4>${l}</h4><div class="ask" ${ed?`contenteditable="true" role="textbox" aria-label="${l}" data-f="${i},${p}"${ph(B[S.g].k[i],p)}`:''}>${E(v)}</div>`;
+  const rowsG=ok=>B.map((g,i)=>{if(!ok(i))return'';const n=p=>cnt(g.k,k=>k.w[S.w][p]);return`<tr><td class="l"><button data-g="${i}">${g.n}</button></td><td class="v">${g.k.length}</td>${noYet(g,S.w)?'<td colspan="3" class="red">아직 안 적음</td>':['a','q','c'].map(p=>`<td class="v">${n(p)}</td>`).join('')}</tr>`}).join('');
+  const headG='<colgroup><col><col style="width:50px"><col style="width:50px"><col style="width:50px"><col style="width:50px"></colgroup><thead><tr><th>목장</th><th>인원</th><th>출석</th><th>큐티</th><th>연락</th></tr></thead>';
+  const svt=()=>S.st==='wait'?'저장하는 중입니다':S.st==='off'?'아직 저장되지 않았습니다':S.pc?(S.st==='ok'?'저장됐습니다':''):S.st==='ok'?'저장됐습니다. 모두가 함께 봅니다.':'기도할 것은 이름을 눌러 적고, 모두가 함께 봅니다.';
+  const sv=()=>`<span class="sv${S.st?' on':''}" role="status">${svt()}</span>`;
+  const NET={off:'인터넷이 고르지 않아 아직 저장되지 않았습니다. 적은 것은 이 기기에 남아 있고, 이어지면 저절로 저장됩니다.',no:'목장이 바뀐 아이가 있어 방금 적은 것 가운데 일부는 저장되지 않았습니다.'};
+  const bar=()=>S.msg?`<div class="net" role="alert">${NET[S.msg]}</div>`:'';
+  const guide=g=>noYet(g,S.w)?`<div class="gd">${VIEW?'출석은 출석 담당 선생님이 적은 대로 보입니다. 큐티 칸은 누르면 동그라미가 됩니다. ':'출석 칸은 한 번 누르면 동그라미, 한 번 더 누르면 결석입니다. '}연락 칸은 누를 때마다 전화, 문자, 만남으로 바뀝니다. 이야기는 빈칸을 눌러 적습니다.</div>`:'';
+  const IC='<span class="ic">목장<br>일지</span>',ins=()=>S.pc||INST.on?'':S.app==='done'?'<div class="dn">홈 화면에 「목장 일지」가 생겼습니다</div>':S.app==='menu'?'<div class="dn">브라우저 메뉴에서 「홈 화면에 추가」를 누릅니다</div>':`<button class="ins" data-app="1">${S.app==='hold'?'잠시만 기다려 주세요':S.app==='ready'?'이제 누르면 설치됩니다':'폰에 앱으로 넣기'}</button>`;
+  const lay=()=>S.pc?'':S.app==='ip'?`<div class="scr lo"><div class="bb" role="dialog" aria-label="홈 화면에 추가"><span>공유 버튼 <svg viewBox="0 0 20 24" width="17" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="공유"><path d="M6 9H3v13h14V9h-3M10 15V2M6 6l4-4 4 4"/></svg> 을 누르고<br><b>「홈 화면에 추가」</b>를 고릅니다</span><button data-app="x">닫기</button></div></div>`:'';
+  const M=()=>MW(S.w),day=w=>+WK[w].slice(8)+'일',mv=n=>{const m=mon(S.w)+n,a=WK.map((_,i)=>i).filter(i=>i<=LAST&&mon(i)===m);return a.length?a[a.length-1]:-1};
+  const mb=(n,l,t)=>`<button data-to="${mv(n)}" aria-label="${l}" ${mv(n)<0?'disabled':''}>${t}</button>`;
+  const mt=t=>`<div class="mt">${mb(-1,'지난 달','‹')}<div class="tt">${t}</div>${mb(1,'다음 달','›')}</div>`;
+  const lately=k=>{const x=M().filter(w=>w<=LAST).reverse().map(w=>k.w[w]).find(x=>x.t);return x?E(x.t):''};
+  const V={
+  pick:()=>`<div class="tt">맡으신 목장</div><div class="st">한 번 고르면 다음부터 바로 열립니다</div><table class="row"><colgroup><col><col style="width:76px"></colgroup><thead><tr><th>목장</th><th>인원</th></tr></thead><tbody>${B.map((g,i)=>`<tr><td class="l"><button data-me="${i}">${g.n}</button></td><td class="v">${g.k.length}명</td></tr>`).join('')}</tbody></table>${S.need?`<div class="cv pw"><label for="pw">${S.need} 숫자 네 자리</label><div class="pn"><span>${[0,1,2,3].map(i=>`<u>${S.pin[i]||''}</u>`).join('')}</span><input id="pw" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" value="${S.pin}"></div><p class="er" role="alert">${S.perr}</p></div>`:'<div class="tab"><button data-role="팀장">팀장</button><button data-role="목사님">목사님</button></div>'}<div class="nt">팀장과 목사님만 따로 받은 숫자를 넣습니다</div>${ins()}`,
+  log:()=>{const g=B[S.g],ks=g.k,w=S.w,ed=S.role!=='목자'||S.g===S.me,n=p=>cnt(ks,k=>k.w[w][p]),ab=cnt(ks,k=>k.w[w].a===0),no=cnt(ks,k=>k.w[w].a===null);
+    return`${S.from?`<button class="bk" data-s="${S.from}">${BACK[S.from]}</button>`:''}<div class="tt">${g.n} 일지</div>${wk()}${ed?guide(g):'<div class="ro">다른 목장이라 보기만 됩니다</div>'}
+    <table><colgroup><col style="width:56px"><col style="width:46px"><col style="width:44px"><col style="width:44px"><col></colgroup><thead><tr><th>이름</th><th>출석</th><th>큐티</th><th>연락</th><th>들은 이야기</th></tr></thead><tbody>${ks.map((k,i)=>{const x=k.w[w],cell=(p,h,l)=>ed&&!(VIEW&&p==='a')?`<td><button data-c="${i},${p}" aria-label="${k.name} ${l}">${h}</button></td>`:`<td>${h}</td>`;
+      return`<tr class="${x.a===0?'ab':''}"><td class="n"><button data-o="${i}" aria-expanded="${S.open===i}">${k.name}</button></td>${cell('a',AT(k,w),'출석')}${cell('q',O(x.q),'큐티')}${cell('c',x.c?`<span class="w">${HOW[x.c]}</span>`:'','연락')}<td class="t" ${ed?`contenteditable="true" role="textbox" aria-label="${k.name} 들은 이야기" data-f="${i},t"`:''}>${E(x.t)}</td></tr>${S.open===i?`<tr class="past"><td colspan="5">${box(i,'pr','기도할 것',x.pr,ed)}${box(i,'ask','다음에 물을 것',x.ask,ed)}<h4>지난 아홉 주</h4>${nine(k)}<h4>지난 이야기</h4>${past(k)}<p style="margin-top:6px"><b>생일</b><span>${k.b}</span></p></td></tr>`:''}`}).join('')||none(5)}</tbody><tfoot><tr><td>${ks.length}명</td><td>${n('a')}</td><td>${n('q')}</td><td>${n('c')}</td><td>${!ks.length?'':no===ks.length?'아직 안 적음':`결석 ${ab}명${no?`, 안 적음 ${no}명`:''}`}</td></tr></tfoot></table>
+    <table class="pt">${low()}</table>${ed?`<div class="nt">${sv()}</div>`:''}${tabs()}`},
+  month:()=>{const g=B[S.me],m=M(),cw=m.length>4?31:35;return`${mt(`${mon(S.w)}월 ${g.n} 일지`)}<div class="st">출석과 가장 최근 이야기</div><table class="sm"><colgroup><col style="width:${m.length>4?54:58}px">${m.map(()=>`<col style="width:${cw}px">`).join('')}<col></colgroup><thead><tr><th>이름</th>${m.map(w=>`<th${m.length>4?' style="font-size:12.5px"':''}>${day(w)}</th>`).join('')}<th>이야기</th></tr></thead><tbody>${g.k.map(k=>`<tr><td class="n">${k.name}</td>${m.map(w=>k.w[w].a===0?`<td class="red"${m.length>4?' style="font-size:13px"':''}>결석</td>`:`<td>${O(k.w[w].a)}</td>`).join('')}<td class="t">${lately(k)}</td></tr>`).join('')||none(m.length+2)}</tbody><tfoot><tr><td>${g.k.length}명</td>${m.map(w=>`<td>${w>LAST?'':cnt(g.k,k=>k.w[w].a)}</td>`).join('')}<td></td></tr></tfoot></table>${tabs()}`},
+  others:()=>`<div class="tt">다른 목장</div>${wk()}<table class="row">${headG}<tbody>${rowsG(i=>i!==S.me)}</tbody></table><div class="nt">목장 이름을 누르면 그 목장 일지가 열립니다</div><button class="bk ch" data-s="pick">맡은 목장 바꾸기</button>${ins()}${tabs()}`,
+  sum:()=>{const f=first(B,S.w),u=sumUp(B,S.w);
+    return`<div class="tt">모든 목장 일지</div>${wk()}${missing()}<div class="h3">먼저 볼 아이 ${f.length}명</div><table class="see"><colgroup><col style="width:78px"><col style="width:50px"><col></colgroup><thead><tr><th>이름</th><th>출석</th><th>이야기와 기도</th></tr></thead><tbody>${f.map(o=>`<tr class="${o.n?'ab':''}"><td class="nm"><button data-g="${o.gi}" data-ko="${o.ki}">${o.k.name}<small>${o.g.n}</small></button></td><td>${AT(o.k,S.w)}</td><td class="t">${TX(o.x)}${o.n>=4?'<br><b class="red">목사님이 연락할 차례</b>':''}</td></tr>`).join('')||'<tr><td colspan="3" style="height:44px">없습니다</td></tr>'}</tbody></table>
+    <div class="h3">목장마다</div><table class="row sm">${headG}<tbody>${rowsG(()=>1)}</tbody><tfoot><tr><td>모두</td><td>${u.all}</td><td>${u.a}</td><td>${u.q}</td><td>${u.c}</td></tr></tfoot></table>${ins()}${tabs()}<button class="bk ch" data-out="1">${S.role} 화면 나가기</button>`},
+  kids:()=>`<div class="tt">모든 아이</div>${wk()}<table class="al"><colgroup><col style="width:54px"><col style="width:44px"><col></colgroup><tbody>${B.map((g,i)=>{const n=p=>cnt(g.k,k=>k.w[S.w][p]),no=noYet(g,S.w)||!g.k.length;
+    return`<tr class="gh"><td colspan="3"><button data-g="${i}">${g.n}<span>${!g.k.length?'':no?'<b class="red">아직 안 적음</b>':`출석 ${n('a')}/${g.k.length}, 큐티 ${n('q')}, 연락 ${n('c')}`}</span></button></td></tr>${no?`<tr><td colspan="3" class="t" style="color:#5b5f66">${g.k.map(k=>k.name).join(', ')||'아직 배정된 아이가 없습니다'}</td></tr>`:g.k.map(k=>`<tr class="${k.w[S.w].a===0?'ab':''}"><td class="n">${k.name}</td><td>${AT(k,S.w)}</td><td class="t">${TX(k.w[S.w])}</td></tr>`).join('')}`}).join('')}</tbody></table>${tabs()}`,
+  summ:()=>{const m=M(),cw=m.length>4?40:46;return`${mt(`${mon(S.w)}월 모든 목장 일지`)}<div class="st">주일마다 출석한 인원</div><table class="row sm"><colgroup><col><col style="width:${cw}px">${m.map(()=>`<col style="width:${cw}px">`).join('')}</colgroup><thead><tr><th>목장</th><th>인원</th>${m.map(w=>`<th>${day(w)}</th>`).join('')}</tr></thead><tbody>${B.map((g,i)=>`<tr><td class="l"><button data-g="${i}"${m.length>4?' style="font-size:14.5px;padding-left:8px"':''}>${g.n}</button></td><td class="v">${g.k.length}</td>${m.map(w=>w>LAST?'<td></td>':noYet(g,w)&&!VIEW?'<td class="red" style="font-size:12.5px;line-height:1.25">안<br>적음</td>':`<td class="v">${cnt(g.k,k=>k.w[w].a)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><td>모두</td><td>${sumUp(B,S.w).all}</td>${m.map(w=>`<td>${w>LAST?'':sumUp(B,w).a}</td>`).join('')}</tr></tfoot></table>${tabs()}`},
+  assign:()=>{const A=LOW(),L=A.map((k,i)=>({...k,i})).filter(k=>k.gr===S.gr),no=cnt(A,k=>k.to<0);return`<div class="tt">저학년 목장 배정</div><div class="st">${no?`목장이 없는 아이 ${no}명`:'모두 목장에 들어갔습니다'}<br>4~6학년은 학년 목장에 바로 들어갑니다</div><div class="tab" style="margin:0 0 8px">${[1,2,3].map(x=>`<button class="${x===S.gr?'on':''}" data-gr="${x}">${x}학년</button>`).join('')}</div><table class="as"><colgroup><col style="width:74px"></colgroup><thead><tr><th>이름</th><th>1목장</th><th>2목장</th><th>3목장</th><th>4목장</th></tr></thead><tbody>${L.map(k=>`<tr><td class="n">${k.name}</td>${[0,1,2,3].map(t=>`<td><button data-a="${E(k.id)},${t}" aria-label="${k.name} ${t+1}목장">${O(k.to===t)}</button></td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><td>저학년</td>${[0,1,2,3].map(t=>`<td>${cnt(A,k=>k.to===t)}명</td>`).join('')}</tr></tfoot></table>${tabs()}`}
+  };
+  const who=()=>S.role==='목자'?`${B[S.me].n} 목자`:S.role;
+  const topb=mid=>`<div class="top">${tabs()}${mid}<div class="rt"><span>${who()}</span><button data-out="1">나가기</button></div></div>`;
+  const mb2=()=>`<div class="dy">${mb(-1,'지난 달','‹')}<b>${mon(S.w)}월</b>${mb(1,'다음 달','›')}</div>`;
+  const cg=(cols,names)=>`<colgroup>${cols.map(x=>x?`<col style="width:${x}px">`:'<col>').join('')}</colgroup><thead><tr>${names.map(x=>`<th>${x}</th>`).join('')}</tr></thead>`;
+  const kid=(k,gi,ki)=>`<td class="n"><button data-g="${gi}" data-ko="${ki}">${k.name}</button></td>`;
+  const capt=(g,gi,t)=>`<caption><button data-g="${gi}">${g.n}${S.role==='목자'&&gi===S.me?' (우리 목장)':''}</button><span>${t}</span></caption>`;
+  const sheetAll=()=>{const w=S.w,u=sumUp(B,w),long=first(B,w).filter(o=>o.n>1),pas=S.role!=='목자';
+    return`${topb(wk())}<div class="g4">${B.map((g,gi)=>{const n=p=>cnt(g.k,k=>k.w[w][p]),no=noYet(g,w);
+      return`<table>${capt(g,gi,no?'':`출석 ${n('a')}/${g.k.length}, 큐티 ${n('q')}, 연락 ${n('c')}`)}${cg([50,39,29,32,0],['이름','출석','큐티','연락','이야기와 기도'])}<tbody>${g.k.map((k,ki)=>{if(no)return`<tr class="nil">${kid(k,gi,ki)}${ki?'':`<td colspan="4" rowspan="${g.k.length}">아직 안 적음</td>`}</tr>`;const x=k.w[w];
+        return`<tr class="${x.a===0?'ab':''}">${kid(k,gi,ki)}<td>${AT(k,w)}</td><td>${O(x.q)}</td><td>${x.c?`<span class="w">${HOW[x.c]}</span>`:''}</td><td class="t">${TX(x)}</td></tr>`}).join('')}</tbody></table>`}).join('')}
+      <table class="tot"><caption>${pas?'이번 주 챙길 것':'이번 주 모두'}</caption><colgroup><col style="width:112px"><col></colgroup><tbody><tr><td>모두</td><td class="t">출석 ${u.a}/${u.all}, 큐티 ${u.q}, 연락 ${u.c}</td></tr><tr><td>안 적은 목장</td><td class="t red">${u.none.join(', ')||'없습니다'}</td></tr>${pas?long.map(o=>`<tr class="ab"><td><b>${o.k.name}</b></td><td class="t">${o.g.n}, 결석 ${o.n}주째${o.n>=4?'<br><b class="red">목사님이 연락할 차례</b>':''}</td></tr>`).join(''):''}</tbody></table></div>`};
+  const VP={
+  pick:()=>`<div class="card">${V.pick()}</div>`,
+  log:()=>{const g=B[S.g],ks=g.k,w=S.w,ed=S.role!=='목자'||S.g===S.me,n=p=>cnt(ks,k=>k.w[w][p]),ab=cnt(ks,k=>k.w[w].a===0),no=cnt(ks,k=>k.w[w].a===null);
+    const tx=(i,p,l,v)=>`<td class="t" ${ed?`contenteditable="true" role="textbox" aria-label="${ks[i].name} ${l}" data-f="${i},${p}"${p==='t'?'':ph(ks[i],p)}`:''}>${E(v)}</td>`;
+    return`${topb(wk())}${S.from?`<button class="bk" data-s="${S.from}">${S.from==='kids'?BACK.sum:BACK[S.from]}</button>`:''}<div class="cap"><b>${g.n} 일지</b><span>${ed?'':'다른 목장이라 보기만 됩니다'}</span></div>${ed?guide(g):''}
+    <table class="lg">${cg([92,72,64,68,0,0,0],['이름','출석','큐티','연락','들은 이야기','기도할 것','다음에 물을 것'])}<tbody>${ks.map((k,i)=>{const x=k.w[w],cell=(p,h,l)=>ed&&!(VIEW&&p==='a')?`<td><button data-c="${i},${p}" aria-label="${k.name} ${l}">${h}</button></td>`:`<td>${h}</td>`;
+      return`<tr class="${x.a===0?'ab':''}"><td class="n"><button data-o="${i}" aria-expanded="${S.open===i}">${k.name}</button></td>${cell('a',AT(k,w),'출석')}${cell('q',O(x.q),'큐티')}${cell('c',x.c?`<span class="w">${HOW[x.c]}</span>`:'','연락')}${tx(i,'t','들은 이야기',x.t)}${tx(i,'pr','기도할 것',x.pr)}${tx(i,'ask','다음에 물을 것',x.ask)}</tr>${S.open===i?`<tr class="past"><td colspan="7"><div class="pp"><div><h4>지난 아홉 주</h4>${nine(k)}</div><div><h4>지난 이야기</h4>${past(k)}<p><b>생일</b><span>${k.b}</span></p></div></div></td></tr>`:''}`}).join('')||none(7)}</tbody><tfoot><tr><td>${ks.length}명</td><td>${n('a')}</td><td>${n('q')}</td><td>${n('c')}</td><td colspan="3">${!ks.length?'':no===ks.length?'아직 안 적음':`결석 ${ab}명${no?`, 안 적음 ${no}명`:''}`}</td></tr></tfoot></table>
+    <div class="nt">${ed?'칸을 눌러 바로 적습니다. Enter를 누르면 아래 아이로 내려갑니다. ':''}이름을 누르면 지난 기록이 펼쳐집니다. ${ed?sv():''}</div>`},
+  month:()=>{const g=B[S.me];return`${topb(mb2())}<div class="cap"><b>${mon(S.w)}월 ${g.n} 일지</b><span></span></div><table class="mo">${cg([92,...M().map(()=>0)],['이름',...M().map(day)])}<tbody>${g.k.map(k=>`<tr><td class="n">${k.name}</td>${M().map(w=>[k.w[w],w]).map(([x,w])=>`<td class="t ${x.a===0?'abc':''}"><div><span class="mk">${AT(k,w)}</span><span>${TX(x)}</span></div></td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><td>${g.k.length}명</td>${M().map(w=>w>LAST?'<td></td>':`<td>출석 ${cnt(g.k,k=>k.w[w].a)}, 큐티 ${cnt(g.k,k=>k.w[w].q)}, 연락 ${cnt(g.k,k=>k.w[w].c)}</td>`).join('')}</tr></tfoot></table>`},
+  others:sheetAll,sum:sheetAll,kids:sheetAll,
+  summ:()=>`${topb(mb2())}<div class="g4">${B.map((g,gi)=>`<table>${capt(g,gi,`${g.k.length}명`)}${cg([50,...M().map(()=>M().length>4?30:33),0],['이름',...M().map(day),'최근 이야기'])}<tbody>${g.k.map((k,ki)=>`<tr>${kid(k,gi,ki)}${M().map(w=>k.w[w]).map(x=>x.a===0?'<td class="red sx">결석</td>':`<td>${O(x.a)}</td>`).join('')}<td class="t">${lately(k)}</td></tr>`).join('')}</tbody></table>`).join('')}
+      <table class="tot"><caption>${mon(S.w)}월 모두</caption><thead><tr><th>주일</th><th>출석</th><th>큐티</th><th>연락</th></tr></thead><tbody>${M().filter(w=>w<=LAST).map(w=>{const u=sumUp(B,w);return`<tr><td>${dn(w)}</td><td>${u.a}/${u.all}</td><td>${u.q}</td><td>${u.c}</td></tr>`}).join('')}</tbody></table></div>`,
+  assign:()=>{const A=LOW(),no=cnt(A,k=>k.to<0);return`${topb('<div></div>')}<div class="cap"><b>저학년 목장 배정</b><span>${no?`목장이 없는 아이 ${no}명`:'모두 목장에 들어갔습니다'}. 4~6학년은 학년 목장에 바로 들어갑니다.</span></div><div class="g3">${[1,2,3].map(gr=>`<table class="as"><caption>${gr}학년</caption>${cg([80,0,0,0,0],['이름','1목장','2목장','3목장','4목장'])}<tbody>${A.map((k,i)=>k.gr!==gr?'':`<tr><td class="n">${k.name}</td>${[0,1,2,3].map(t=>`<td><button data-a="${E(k.id)},${t}" aria-label="${k.name} ${t+1}목장">${O(k.to===t)}</button></td>`).join('')}</tr>`).join('')}</tbody></table>`).join('')}</div><div class="nt">지금 인원: ${[0,1,2,3].map(t=>`${t+1}목장 ${cnt(A,k=>k.to===t)}명`).join(', ')}</div>`}
+  };
+  const FAIL={key:['링크를 다시 받아 주세요','이 링크는 쓰지 않는 링크입니다. 목사님께 새 링크를 받아 주세요.'],net:['열지 못했습니다','인터넷 연결을 확인하고 다시 눌러 주세요.']};
+  V.wait=()=>S.fail?`<div class="wait"><b>${FAIL[S.fail][0]}</b>${FAIL[S.fail][1]}${S.fail==='net'?'<button data-again="1">다시 열기</button>':''}</div>`:'<div class="wait" role="status"><b>목장 일지</b>여는 중입니다</div>';
+  const size=()=>{const w=document.documentElement.clientWidth,set=z=>{el.style.zoom=1;el.style.width=w/z+'px';const H=el.getBoundingClientRect().height;el.style.zoom=z;return H*z};el.className='sh '+(S.pc?'pc':'ph');el.style.zoom=1;el.style.width='';if(!S.pc)return;
+    let z=Math.min(1.3,Math.max(.92,w/1400));const H=set(z);if(H<=innerHeight)return;
+    z=Math.min(z,Math.max(.92,z*innerHeight/H));if(set(z)>innerHeight){el.classList.add('tight');set(z)}};
+  const draw=()=>{const a=document.activeElement,k=el.contains(a)&&['c','a','o','w','gr','to'].find(x=>x in a.dataset),q=k&&`[data-${k}="${CSS.escape(a.dataset[k])}"]`;
+    el.innerHTML=bar()+(S.pc&&VP[S.s]||V[S.s])()+lay();size();if(q)el.querySelector(q)?.focus({preventScroll:true})};
+  const typing=()=>!!document.activeElement?.closest?.('[data-f],#pw');
+  const go=o=>{const s=S.s,f=S.from;Object.assign(S,o);if(S.from&&!f)history.pushState(1,'');draw();if(s!==S.s)scrollTo(0,0)};
+  addEventListener('popstate',()=>{if(S.from)go({s:S.from,from:'',open:-1})});
+  const who2=()=>({role:S.role,token:S.token});
+  const home=()=>({s:S.role==='목자'?'log':'sum',g:S.me,from:'',open:-1});
+  const mem=()=>{LS.set('me',S.me<0?'':String(S.me));LS.set('role',S.role==='목자'?'':S.role);LS.set('token',S.token);
+    history.replaceState(history.state,'',`#s=${SRV}&k=${encodeURIComponent(KEY)}${S.role==='목자'&&S.me>=0?`&g=${S.me}`:''}`)};
+  const pin=async()=>{const role=S.need,p=S.pin;S.perr='';draw();
+    let r;try{r=await call({op:'pin',role,pin:p})}catch{r={err:'net'}}
+    if(S.need!==role)return;
+    if(r.ok){for(const k in pend)if(pend[k].role===role)pend[k].token=r.token;keep();Object.assign(S,{role,token:r.token,need:'',pin:'',msg:''});mem();go(home());send();return}
+    S.pin='';S.perr={pin:'숫자가 맞지 않습니다',lock:'여러 번 틀려 10분 동안 잠겼습니다',net:'인터넷 연결을 확인해 주세요'}[r.err]||'다시 넣어 주세요';draw();el.querySelector('#pw')?.focus()};
+  addEventListener('resize',()=>{const p=innerWidth>=760;if(p!==S.pc){S.pc=p;if(S.pc&&S.s==='kids')S.s='sum';draw()}else if(!typing())size()});
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.out){S.role='목자';S.token='';S.me=-1;mem();go({s:'pick',need:'',pin:'',perr:'',from:'',open:-1})}
+    else if(d.again){S.fail='';draw();reload(true)}
+    else if(d.app)INST.press(d.app);
+    else if(d.s)go({s:d.s,need:'',pin:'',perr:'',open:-1,from:'',...(d.s==='log'?{g:S.me}:{})});
+    else if(d.w)go({w:S.w+ +d.w,open:-1});
+    else if(d.to)go({w:+d.to});
+    else if(d.me){S.role='목자';S.token='';S.me=+d.me;mem();go({...home(),need:''})}
+    else if(d.role){go({need:d.role,pin:'',perr:''});el.querySelector('#pw').focus()}
+    else if(d.g)go({g:+d.g,from:S.role==='목자'&&+d.g===S.me?'':S.s,s:'log',open:d.ko?+d.ko:-1,all:false});
+    else if(d.o)go({open:S.open===+d.o?-1:+d.o,all:false});
+    else if(d.all)go({all:true});
+    else if(d.c){const[i,p]=d.c.split(','),x=B[S.g].k[i].w[S.w];put(S.g,+i,S.w,p,p==='c'?(x.c+1)%4:p==='a'?(x.a===null?1:x.a?0:null):x[p]?0:1,who2(),700);S.st='wait';draw()}
+    else if(d.gr)go({gr:+d.gr});
+    else if(d.a){const n=d.a.lastIndexOf(','),id=d.a.slice(0,n),t=+d.a.slice(n+1),k=KIDS.find(k=>k.id===id),was=k.g;k.g=was===t?-1:t;build();draw();
+      const mine=Math.random();k.busy=mine;call({op:'assign',id,g:k.g,...who2()}).then(r=>{if(!r.ok)throw r.err}).catch(x=>{if(k.busy!==mine)return;k.g=was;build();
+        if(x==='role')need(S.role);else{S.msg='asg';draw()}})}});
+  const fit=t=>{const v=t.textContent.replace(/\s+/g,' ');if(!v.trim()&&t.innerHTML)t.innerHTML='';return v.trim().slice(0,2000)};
+  el.addEventListener('input',e=>{const t=e.target;
+    if(t.tagName==='INPUT'){S.pin=t.value.replace(/\D/g,'');t.value=S.pin;el.querySelectorAll('.pn u').forEach((u,i)=>u.textContent=S.pin[i]||'');if(S.pin.length===4)pin()}
+    else if(t.dataset.f){const[i,p]=t.dataset.f.split(',');put(S.g,+i,S.w,p,e.isComposing?t.textContent.trim().slice(0,2000):fit(t),who2(),1200);S.st='wait';mark();const l=el.querySelector('.pt');if(l)l.innerHTML=low()}});
+  el.addEventListener('paste',e=>{if(!e.target.closest('[data-f]'))return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData.getData('text/plain')||'').replace(/\s+/g,' '))});
+  el.addEventListener('drop',e=>{if(e.target.closest?.('[data-f]'))e.preventDefault()});
+  el.addEventListener('keydown',e=>{const f=e.target.dataset&&e.target.dataset.f;if(e.key!=='Enter'||e.isComposing||e.keyCode===229)return;if(!f)return;e.preventDefault();const[i,p]=f.split(','),n=el.querySelector(`[data-f="${+i+1},${p}"]`);n?n.focus():e.target.blur()});
+  el.addEventListener('focusout',e=>{if(e.target.dataset?.f){clearTimeout(timer);timer=setTimeout(send,150)}});
+  const mark=()=>{const v=el.querySelector('.sv');if(v){v.textContent=svt();v.classList.toggle('on',!!S.st)}};
+  const need=role=>{go({s:'pick',need:role,pin:'',perr:'숫자를 다시 넣어 주세요. 적은 것은 그대로 있습니다',from:'',open:-1});el.querySelector('#pw')?.focus()};
+  NET.asg='방금 고른 목장이 저장되지 않았습니다. 인터넷을 확인하고 다시 눌러 주세요.';
+  return{S,draw,typing,mem,home,
+    tell(x,role){if(x==='role')return need(role);if(x==='key')return go({s:'wait',fail:'key'});
+      S.st=x==='no'?'':x;const m=x==='off'?'off':x==='no'?'no':x==='ok'||x===''?'':S.msg;
+      if(m!==S.msg){S.msg=m;if(typing()){el.querySelector('.net')?.remove();if(m)el.insertAdjacentHTML('afterbegin',bar());mark()}else draw()}else mark()},
+    start(){const g=Q.get('g');S.role=LS.get('role')||'목자';S.token=LS.get('token');S.me=S.role!=='목자'?-1:LS.get('me')!==''?+LS.get('me'):/^\d$/.test(g||'')?+g:-1;
+      if(S.me>=G.length)S.me=-1;S.w=LAST;S.fail='';mem();go(S.role==='목자'&&S.me<0?{s:'pick'}:home())}};
+}
+const UA=navigator.userAgent,INST={
+  ev:null,ios:/iPhone|iPad/.test(UA)||(/Mac/.test(UA)&&navigator.maxTouchPoints>1),talk:/KAKAOTALK/i.test(UA),
+  on:matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,
+  async press(x){const S=app.S,to=a=>{S.app=a;app.draw()};
+    if(x==='x')return to('');
+    if(this.talk){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);return}
+    if(this.ios)return to('ip');
+    if(this.ev){const e=this.ev;this.ev=null;e.prompt();const r=await e.userChoice;to(r.outcome==='accepted'?'done':'');return}
+    to('hold');setTimeout(()=>{if(S.app==='hold')to('menu')},35000)}
+};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST.ev=e;if(app.S.app==='hold'||app.S.app==='menu'){app.S.app='ready';if(!app.typing())app.draw()}});
+addEventListener('appinstalled',()=>{app.S.app='done';if(!app.typing())app.draw()});
+if(!INST.ios){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l)}
+
+const app=App(document.getElementById('W'));app.S.pc=innerWidth>=760;app.draw();
+const tell=(x,role)=>app.tell(x,role);
+let loaded=0,busy=false;
+async function reload(force){
+  if(busy||(!force&&loaded&&Date.now()-loaded<60000))return;
+  if(!KEY){app.S.s='wait';app.S.fail='key';app.draw();return}
+  busy=true;const n=seq+saved;
+  try{const r=await call({op:'load'});
+    if(!r.ok)throw r.err==='key'?'key':'net';
+    if(loaded&&(n!==seq+saved||app.typing())){busy=false;return}
+    const first=!loaded;take(r);loaded=Date.now();if(first)app.start();else app.draw();
+    if(first&&Object.keys(pend).length)send();
+  }catch(e){if(e==='key'||!loaded){app.S.s='wait';app.S.fail=e==='key'?'key':'net';app.draw()}}
+  busy=false;
+}
+reload(true);
+setInterval(()=>{if(!document.hidden&&app.S.s!=='wait')reload()},300000);
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
