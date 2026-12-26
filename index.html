@@ -168,6 +168,7 @@ button{cursor:pointer}
 .live .ph{padding-bottom:calc(11px + env(safe-area-inset-bottom))}
 .live .bb{margin-bottom:env(safe-area-inset-bottom)}
 .pc .mo td.t span:last-child{min-width:0;overflow-wrap:anywhere}
+.door{max-width:360px;margin:0 auto;padding:12vh 0 40px;text-align:center}.door .tt{font-size:26px}.door .st{margin:14px 0 0;text-align:center}.door .cv.pw{padding-top:22px}
 </style></head><body class="live">
 <div class="sh" id="W"></div>
 <script>
@@ -178,6 +179,7 @@ const st=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';v?local
 const SRV=[Q.get('s'),st('mj:s')].find(x=>/^[\w-]+$/.test(x||''))||'';if(SRV)st('mj:s',SRV);
 const LS={get:k=>SRV?st('mj:'+SRV+':'+k):'',set(k,v){if(SRV)st('mj:'+SRV+':'+k,v||'')}};
 const KEY=SRV?Q.get('k')||LS.get('k'):'';if(KEY)LS.set('k',KEY);
+let DOOR=LS.get('d');
 const API=BASE+SRV+'/exec';
 const HOW=['','전화','문자','만남'],NONE={a:null,q:0,c:0,t:'',pr:'',ask:''};
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -189,7 +191,7 @@ const dn=i=>{const d=WK[i].split('-');return`${+d[1]}월 ${+d[2]}일`};
 const mon=i=>+WK[i].slice(5,7),MW=w=>WK.map((_,i)=>i).filter(i=>mon(i)===mon(w));
 async function call(body,opt={}){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
-  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({k:KEY,...body}),signal:c.signal,referrerPolicy:'no-referrer',...opt});
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({k:KEY,d:DOOR,...body}),signal:c.signal,referrerPolicy:'no-referrer',...opt});
     if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}
 }
 function take(r){
@@ -213,7 +215,7 @@ async function send(last){
   sending=1;tell('wait');
   try{
     const r=await call({op:'save',g:h.g,role:h.role,token:h.token,ops},last?{keepalive:true}:{});
-    if(r.err==='key'||r.err==='role'){sending=null;tell(r.err,h.role);return}
+    if(r.err==='key'||r.err==='role'||r.err==='door'){sending=null;tell(r.err,h.role);return}
     if(!r.ok)throw Error(r.err);
     same.forEach((k,i)=>{if(pend[k]&&pend[k].n===n[i])delete pend[k]});saved++;keep();wait=0;sending=null;
     if(r.bad.length){tell('no');reload(true);return}
@@ -263,8 +265,10 @@ function App(el){
   const mb=(n,l,t)=>`<button data-to="${mv(n)}" aria-label="${l}" ${mv(n)<0?'disabled':''}>${t}</button>`;
   const mt=t=>`<div class="mt">${mb(-1,'지난 달','‹')}<div class="tt">${t}</div>${mb(1,'다음 달','›')}</div>`;
   const lately=k=>{const x=M().filter(w=>w<=LAST).reverse().map(w=>k.w[w]).find(x=>x.t);return x?E(x.t):''};
+  const num=()=>`<div class="pn"><span>${[0,1,2,3].map(i=>`<u>${S.pin[i]||''}</u>`).join('')}</span><input id="pw" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" value="${S.pin}"></div><p class="er" role="alert">${S.perr}</p>`;
   const V={
-  pick:()=>`<div class="tt">맡으신 목장</div><div class="st">한 번 고르면 다음부터 바로 열립니다</div><table class="row"><colgroup><col><col style="width:76px"></colgroup><thead><tr><th>목장</th><th>인원</th></tr></thead><tbody>${B.map((g,i)=>`<tr><td class="l"><button data-me="${i}">${g.n}</button></td><td class="v">${g.k.length}명</td></tr>`).join('')}</tbody></table>${S.need?`<div class="cv pw"><label for="pw">${S.need} 숫자 네 자리</label><div class="pn"><span>${[0,1,2,3].map(i=>`<u>${S.pin[i]||''}</u>`).join('')}</span><input id="pw" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" value="${S.pin}"></div><p class="er" role="alert">${S.perr}</p></div>`:'<div class="tab"><button data-role="팀장">팀장</button><button data-role="목사님">목사님</button></div>'}<div class="nt">팀장과 목사님만 따로 받은 숫자를 넣습니다</div>${ins()}`,
+  door:()=>`<div class="door"><div class="tt">목장 일지</div><div class="cv pw"><label for="pw">받으신 숫자 네 자리</label>${num()}</div><div class="st">이 기기에서 한 번만 넣습니다</div></div>`,
+  pick:()=>`<div class="tt">맡으신 목장</div><div class="st">한 번 고르면 다음부터 바로 열립니다</div><table class="row"><colgroup><col><col style="width:76px"></colgroup><thead><tr><th>목장</th><th>인원</th></tr></thead><tbody>${B.map((g,i)=>`<tr><td class="l"><button data-me="${i}">${g.n}</button></td><td class="v">${g.k.length}명</td></tr>`).join('')}</tbody></table>${S.need?`<div class="cv pw"><label for="pw">${S.need} 숫자 네 자리</label>${num()}</div>`:'<div class="tab"><button data-role="팀장">팀장</button><button data-role="목사님">목사님</button></div>'}<div class="nt">팀장과 목사님만 따로 받은 숫자를 넣습니다</div>${ins()}`,
   log:()=>{const g=B[S.g],ks=g.k,w=S.w,ed=S.role!=='목자'||S.g===S.me,n=p=>cnt(ks,k=>k.w[w][p]),ab=cnt(ks,k=>k.w[w].a===0),no=cnt(ks,k=>k.w[w].a===null);
     return`${S.from?`<button class="bk" data-s="${S.from}">${BACK[S.from]}</button>`:''}<div class="tt">${g.n} 일지</div>${wk()}${ed?guide(g):'<div class="ro">다른 목장이라 보기만 됩니다</div>'}
     <table><colgroup><col style="width:56px"><col style="width:46px"><col style="width:44px"><col style="width:44px"><col></colgroup><thead><tr><th>이름</th><th>출석</th><th>큐티</th><th>연락</th><th>들은 이야기</th></tr></thead><tbody>${ks.map((k,i)=>{const x=k.w[w],cell=(p,h,l)=>ed&&!(VIEW&&p==='a')?`<td><button data-c="${i},${p}" aria-label="${k.name} ${l}">${h}</button></td>`:`<td>${h}</td>`;
@@ -319,11 +323,22 @@ function App(el){
   const home=()=>({s:S.role==='목자'?'log':'sum',g:S.me,from:'',open:-1});
   const mem=()=>{LS.set('me',S.me<0?'':String(S.me));LS.set('role',S.role==='목자'?'':S.role);LS.set('token',S.token);
     history.replaceState(history.state,'',`#s=${SRV}&k=${encodeURIComponent(KEY)}${S.role==='목자'&&S.me>=0?`&g=${S.me}`:''}`)};
-  const pin=async()=>{const role=S.need,p=S.pin;S.perr='';draw();
+  const PE={pin:'숫자가 맞지 않습니다',lock:'여러 번 틀려 10분 동안 잠겼습니다',shut:'여러 번 틀려 여섯 시간 동안 잠겼습니다',net:'인터넷 연결을 확인해 주세요'};
+  const enter=async()=>{const p=S.pin;S.perr='';S.st='';draw();
+    let r;try{r=await call({op:'door',pin:p})}catch{r={err:'net'}}
+    if(S.s!=='door')return;
+    if(r.err==='key')return go({s:'wait',fail:'key',pin:''});
+    if(r.ok){DOOR=r.d;LS.set('d',DOOR);S.pin='';
+      if(r.role!=='목자'){for(const k in pend)if(pend[k].role===r.role)pend[k].token=r.token;keep();LS.set('role',r.role);LS.set('token',r.token);S.role=r.role;S.token=r.token;S.me=-1}
+      if(G.length){mem();go(S.role==='목자'&&S.me<0?{s:'pick'}:home());send()}else go({s:'wait',fail:''});
+      reload(true);return}
+    S.pin='';S.perr=PE[r.err]||'다시 넣어 주세요';draw();el.querySelector('#pw')?.focus()};
+  const pin=async()=>{if(S.s==='door')return enter();const role=S.need,p=S.pin;S.perr='';draw();
     let r;try{r=await call({op:'pin',role,pin:p})}catch{r={err:'net'}}
-    if(S.need!==role)return;
+    if(S.need!==role||S.s==='door')return;
+    if(r.err==='door')return door();
     if(r.ok){for(const k in pend)if(pend[k].role===role)pend[k].token=r.token;keep();Object.assign(S,{role,token:r.token,need:'',pin:'',msg:''});mem();go(home());send();return}
-    S.pin='';S.perr={pin:'숫자가 맞지 않습니다',lock:'여러 번 틀려 10분 동안 잠겼습니다',net:'인터넷 연결을 확인해 주세요'}[r.err]||'다시 넣어 주세요';draw();el.querySelector('#pw')?.focus()};
+    S.pin='';S.perr=PE[r.err]||'다시 넣어 주세요';draw();el.querySelector('#pw')?.focus()};
   addEventListener('resize',()=>{const p=innerWidth>=760;if(p!==S.pc){S.pc=p;if(S.pc&&S.s==='kids')S.s='sum';draw()}else if(!typing())size()});
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
     if(d.out){S.role='목자';S.token='';S.me=-1;mem();go({s:'pick',need:'',pin:'',perr:'',from:'',open:-1})}
@@ -341,7 +356,7 @@ function App(el){
     else if(d.gr)go({gr:+d.gr});
     else if(d.a){const n=d.a.lastIndexOf(','),id=d.a.slice(0,n),t=+d.a.slice(n+1),k=KIDS.find(k=>k.id===id),was=k.g;k.g=was===t?-1:t;build();draw();
       const mine=Math.random();k.busy=mine;call({op:'assign',id,g:k.g,...who2()}).then(r=>{if(!r.ok)throw r.err}).catch(x=>{if(k.busy!==mine)return;k.g=was;build();
-        if(x==='role')need(S.role);else{S.msg='asg';draw()}})}});
+        if(x==='role')need(S.role);else if(x==='door')door();else{S.msg='asg';draw()}})}});
   const fit=t=>{const v=t.textContent.replace(/\s+/g,' ');if(!v.trim()&&t.innerHTML)t.innerHTML='';return v.trim().slice(0,2000)};
   el.addEventListener('input',e=>{const t=e.target;
     if(t.tagName==='INPUT'){S.pin=t.value.replace(/\D/g,'');t.value=S.pin;el.querySelectorAll('.pn u').forEach((u,i)=>u.textContent=S.pin[i]||'');if(S.pin.length===4)pin()}
@@ -352,9 +367,10 @@ function App(el){
   el.addEventListener('focusout',e=>{if(e.target.dataset?.f){clearTimeout(timer);timer=setTimeout(send,150)}});
   const mark=()=>{const v=el.querySelector('.sv');if(v){v.textContent=svt();v.classList.toggle('on',!!S.st)}};
   const need=role=>{go({s:'pick',need:role,pin:'',perr:'숫자를 다시 넣어 주세요. 적은 것은 그대로 있습니다',from:'',open:-1});el.querySelector('#pw')?.focus()};
+  const door=()=>{if(S.s==='door')return;const had=!!DOOR;DOOR='';LS.set('d','');go({s:'door',need:'',pin:'',perr:had?'숫자가 바뀌었습니다. 새 숫자를 넣어 주세요':'',from:'',open:-1,msg:''});el.querySelector('#pw')?.focus()};
   NET.asg='방금 고른 목장이 저장되지 않았습니다. 인터넷을 확인하고 다시 눌러 주세요.';
-  return{S,draw,typing,mem,home,
-    tell(x,role){if(x==='role')return need(role);if(x==='key')return go({s:'wait',fail:'key'});
+  return{S,draw,typing,mem,home,door,
+    tell(x,role){if(S.s==='door')return;if(x==='door')return door();if(x==='role')return need(role);if(x==='key')return go({s:'wait',fail:'key'});
       S.st=x==='no'?'':x;const m=x==='off'?'off':x==='no'?'no':x==='ok'||x===''?'':S.msg;
       if(m!==S.msg){S.msg=m;if(typing()){el.querySelector('.net')?.remove();if(m)el.insertAdjacentHTML('afterbegin',bar());mark()}else draw()}else mark()},
     start(){const g=Q.get('g');S.role=LS.get('role')||'목자';S.token=LS.get('token');S.me=S.role!=='목자'?-1:LS.get('me')!==''?+LS.get('me'):/^\d$/.test(g||'')?+g:-1;
@@ -380,13 +396,14 @@ let loaded=0,busy=false;
 async function reload(force){
   if(busy||(!force&&loaded&&Date.now()-loaded<60000))return;
   if(!KEY){app.S.s='wait';app.S.fail='key';app.draw();return}
+  if(!DOOR){app.door();return}
   busy=true;const n=seq+saved;
   try{const r=await call({op:'load'});
-    if(!r.ok)throw r.err==='key'?'key':'net';
+    if(!r.ok)throw r.err==='key'||r.err==='door'?r.err:'net';
     if(loaded&&(n!==seq+saved||app.typing())){busy=false;return}
     const first=!loaded;take(r);loaded=Date.now();if(first)app.start();else app.draw();
     if(first&&Object.keys(pend).length)send();
-  }catch(e){if(e==='key'||!loaded){app.S.s='wait';app.S.fail=e==='key'?'key':'net';app.draw()}}
+  }catch(e){if(e==='door')app.door();else if(e==='key'||!loaded){app.S.s='wait';app.S.fail=e==='key'?'key':'net';app.draw()}}
   busy=false;
 }
 reload(true);
