@@ -13,7 +13,7 @@
 html,body{margin:0;background:#fff;color:#171717;-webkit-text-size-adjust:100%}
 body{font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;line-height:1.5;font-size:16px}
 button,input{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;border-radius:0}
-button{cursor:pointer}
+button{cursor:pointer;touch-action:manipulation}
 
 .sh{--ink:#1b1d21;--pen:#1c3fae;--red:#b3321c;--line:#4a4f57;background:#fff;color:var(--ink);border:1px solid #c9ccd1;padding:14px 11px 11px;font-variant-numeric:tabular-nums}
 .tt{text-align:center;font-weight:800;font-size:20px;line-height:1.3}
@@ -203,9 +203,9 @@ let DOOR=LS.get('d');
 const API=BASE+SRV+'/exec';
 const HOW=['','전화','문자','만남'],NONE={a:null,q:0,c:0,t:'',pr:'',ask:''};
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let G=[],B=[],KIDS=[],ORD=[],VIEW=false,WK=[],LAST=0,YEAR=0,R={};
+let G=[],B=[],KIDS=[],ORD=[],VIEW=false,APP=false,WK=[],LAST=0,YEAR=0,R={};
 let pend={};try{pend=JSON.parse(LS.get('q')||'{}')}catch{}
-let changing=0,seq=0,saved=0,sending=null,timer=0,wait=0,net='';
+let changing=0,seq=0,saved=0,sending=null,timer=0,wait=0,net='',lost=false;
 const keep=()=>LS.set('q',Object.keys(pend).length?JSON.stringify(pend):'');
 const dn=i=>{const d=WK[i].split('-');return`${+d[1]}월 ${+d[2]}일`};
 const mon=i=>+WK[i].slice(5,7),MW=w=>WK.map((_,i)=>i).filter(i=>mon(i)===mon(w));
@@ -215,17 +215,17 @@ async function call(body,opt={}){
     if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}
 }
 function take(r){
-  YEAR=r.year;VIEW=r.view;KIDS=r.kids;R={};
+  YEAR=r.year;VIEW=r.view;APP=!!r.app;KIDS=r.kids;R={};
   WK=[];const t=new Date(Date.UTC(YEAR,0,1));t.setUTCDate(1+(7-t.getUTCDay())%7);
   while(t.getUTCFullYear()===YEAR){WK.push(t.toISOString().slice(0,10));t.setUTCDate(t.getUTCDate()+7)}
   LAST=Math.max(0,WK.filter(d=>d<=r.today).length-1);
-  r.rec.forEach(([id,d,a,q,c,t,pr,ask])=>{R[id+'|'+d]={a,q,c,t,pr,ask}});
-  for(const k in pend){const[id,d,p]=k.split('|');(R[id+'|'+d]=R[id+'|'+d]||{...NONE})[p]=pend[k].v}
+  r.rec.forEach(([id,d,a,q,c,t,pr,ask,ap])=>{R[id+'|'+d]={a,q,c,t,pr,ask,ap}});
+  for(const k in pend){const[id,d,p]=k.split('|'),x=R[id+'|'+d]=R[id+'|'+d]||{...NONE};x[p]=pend[k].v;if(p==='a'&&x.ap)x.ap=2}
   G=r.gs;build();
 }
 function build(){ORD=G.map((g,i)=>i).filter(i=>!G[i].off);B=G.map((x,g)=>({n:E(x.n),k:KIDS.filter(k=>k.g===g).map(k=>({...k,name:E(k.name),b:E(k.b),
   w:WK.map(d=>R[k.id+'|'+d]||(R[k.id+'|'+d]={...NONE}))}))}))}
-function put(g,ki,w,p,v,who,ms){const k=B[g].k[ki];k.w[w][p]=v;
+function put(g,ki,w,p,v,who,ms){const k=B[g].k[ki];k.w[w][p]=v;if(p==='a'&&k.w[w].ap)k.w[w].ap=2;
   pend[`${k.id}|${WK[w]}|${p}`]={v,g,role:who.role,token:who.token||'',n:++seq};keep();clearTimeout(timer);timer=setTimeout(send,ms)}
 async function send(last){
   clearTimeout(timer);if(sending&&!last)return;
@@ -238,8 +238,8 @@ async function send(last){
     if(r.err==='key'||r.err==='role'||r.err==='door'){sending=null;tell(r.err,h.role);return}
     if(!r.ok)throw Error(r.err);
     same.forEach((k,i)=>{if(pend[k]&&pend[k].n===n[i])delete pend[k]});saved++;keep();wait=0;sending=null;
-    if(r.bad.length){tell('no');reload(true);return}
-    if(Object.keys(pend).length)timer=setTimeout(send,300);else tell('ok');
+    if(r.bad.length)lost=true;
+    if(Object.keys(pend).length)timer=setTimeout(send,300);else if(lost){lost=false;tell('no');reload(true)}else tell('ok');
   }catch(e){sending=null;wait=Math.min(60,wait*2||4);tell('off');timer=setTimeout(send,wait*1000)}
 }
 addEventListener('online',()=>{wait=0;send()});
@@ -248,7 +248,7 @@ const O=v=>v?'<i></i>':'',cnt=(ks,f)=>ks.filter(f).length;
 const run=(k,w)=>{let n=0;if(k.w[w].a!==0)return 0;for(let i=w;i>=0&&k.w[i].a!==1;i--)if(k.w[i].a===0)n++;return n};
 const AT=(k,w)=>{const a=k.w[w].a,n=run(k,w);return a===1?'<i></i>':a===0?`<span class="x">결석${n>1?`<u>${n}주째</u>`:''}</span>`:''};
 const TX=x=>[E(x.t),x.pr?`<span class="pr"><b>기도</b> ${E(x.pr)}</span>`:''].filter(Boolean).join(' <br>');
-const blank=x=>(VIEW||x.a===null)&&!x.q&&!x.c&&!x.t&&!x.pr&&!x.ask;
+const blank=x=>(VIEW||x.a===null||x.ap===1)&&!x.q&&!x.c&&!x.t&&!x.pr&&!x.ask;
 const noYet=(g,w)=>g.k.length>0&&g.k.every(k=>blank(k.w[w]));
 const sumUp=(B,w)=>{const f=p=>B.reduce((s,g)=>s+cnt(g.k,k=>k.w[w][p]),0);return{all:B.reduce((s,g)=>s+g.k.length,0),a:f('a'),q:f('q'),c:f('c'),none:ORD.map(i=>B[i]).filter(g=>noYet(g,w)).map(g=>g.n)}};
 const first=(B,w)=>B.flatMap((g,gi)=>g.k.map((k,ki)=>({k,g,gi,ki,n:run(k,w),x:k.w[w]}))).filter(o=>o.n||o.x.pr).sort((a,b)=>b.n-a.n);
@@ -291,10 +291,10 @@ function App(el){
   const num=()=>`<div class="pn"><span>${[0,1,2,3].map(i=>`<u>${S.pin[i]||''}</u>`).join('')}</span><input id="pw" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" value="${S.pin}"></div><p class="er" role="alert">${S.perr}</p>`;
   const snap=()=>{S.snap={};KIDS.forEach(k=>S.snap[k.id]=k.gr)},at=k=>S.snap[k.id]??k.gr,inG=(k,x)=>x?at(k)===x:!(at(k)>=1&&at(k)<=6);
   const lh=()=>S.del?'「삭제」를 누르면 한 번 더 묻고 삭제합니다.':'학년을 누르면 바로 저장됩니다. 목장은 「목장 배정」에서 고릅니다.';
-  const gt=x=>`<tbody>${KIDS.filter(k=>inG(k,x)).map(k=>S.del?`<tr><td class="n">${E(k.name)}</td><td colspan="6"><button class="dx" data-dk="${E(k.id)}" aria-label="${E(k.name)} 삭제">삭제</button></td></tr>${S.ask==='k'+k.id?`<tr><td colspan="7" class="sq">${sure(`${E(k.name)}, 명단에서 삭제할까요? 적은 일지는 시트에 남고, 앱에서는 보이지 않습니다.${VIEW?' 출석 앱의 명단은 그대로입니다.':''}`,'삭제하기')}</td></tr>`:''}`:`<tr><td class="n">${E(k.name)}</td>${[1,2,3,4,5,6].map(t=>`<td><button data-gk="${E(k.id)},${t}" aria-label="${E(k.name)} ${t}학년">${O(k.gr===t)}</button></td>`).join('')}</tr>`).join('')||'<tr><td colspan="7" class="old" style="height:52px;font-size:14.5px">없습니다</td></tr>'}</tbody>`;
+  const gt=x=>`<tbody>${KIDS.filter(k=>inG(k,x)).map(k=>S.del?`<tr><td class="n">${E(k.name)}</td><td colspan="6"><button class="dx" data-dk="${E(k.id)}" aria-label="${E(k.name)} 삭제">삭제</button></td></tr>${S.ask==='k'+k.id?`<tr><td colspan="7" class="sq">${sure(`${E(k.name)}, 명단에서 삭제할까요? 적은 일지는 시트에 남고, 앱에서는 보이지 않습니다.${APP?' 출석 앱의 명단은 그대로입니다.':''}`,'삭제하기')}</td></tr>`:''}`:`<tr><td class="n">${E(k.name)}</td>${[1,2,3,4,5,6].map(t=>`<td><button data-gk="${E(k.id)},${t}" aria-label="${E(k.name)} ${t}학년">${O(k.gr===t)}</button></td>`).join('')}</tr>`).join('')||'<tr><td colspan="7" class="old" style="height:52px;font-size:14.5px">없습니다</td></tr>'}</tbody>`;
   const dm=()=>`<button class="ins" style="margin:12px 0 0" data-del="${S.del?'':1}">${S.del?'삭제 마치기':'명단에서 아이 삭제'}</button>`;
   const nog=()=>cnt(KIDS,k=>!(k.gr>=1&&k.gr<=6));
-  const form=()=>{const n=S.nw;return S.adding||S.pc?`<div class="fm"><label for="nm">이름</label><input id="nm" type="text" maxlength="20" autocomplete="off" value="${E(n.name)}"><b>학년</b><div class="tab">${[1,2,3,4,5,6].map(x=>`<button class="${n.gr===x?'on':''}" data-ng="${x}" aria-label="${x}학년">${x}</button>`).join('')}</div><b>목장 (나중에 골라도 됩니다)</b><div class="tab tw">${ORD.map(x=>`<button class="${n.g===x?'on':''}" data-nt="${x}">${gn(x)}</button>`).join('')}</div><label for="bd">생일 (몰라도 됩니다)</label><input id="bd" type="text" maxlength="20" autocomplete="off" placeholder="3월 4일" value="${E(n.b)}"><p class="er" role="alert">${S.nerr}</p><button class="ins" data-add="1">${S.busy?'추가하는 중입니다':S.sure?'다른 아이입니다. 추가하기':'추가하기'}</button>${S.pc?'':'<button class="more" data-form="">닫기</button>'}${VIEW?'<div class="nt">출석은 출석 앱에도 같은 이름으로 추가해야 보입니다. 두 번 나오지 않고 한 아이로 이어집니다.</div>':''}</div>`:'<button class="ins" style="margin:0 0 12px" data-form="1">새 친구, 빠진 아이 추가</button>'};
+  const form=()=>{const n=S.nw;return S.adding||S.pc?`<div class="fm"><label for="nm">이름</label><input id="nm" type="text" maxlength="20" autocomplete="off" value="${E(n.name)}"><b>학년</b><div class="tab">${[1,2,3,4,5,6].map(x=>`<button class="${n.gr===x?'on':''}" data-ng="${x}" aria-label="${x}학년">${x}</button>`).join('')}</div><b>목장 (나중에 골라도 됩니다)</b><div class="tab tw">${ORD.map(x=>`<button class="${n.g===x?'on':''}" data-nt="${x}">${gn(x)}</button>`).join('')}</div><label for="bd">생일 (몰라도 됩니다)</label><input id="bd" type="text" maxlength="20" autocomplete="off" placeholder="3월 4일" value="${E(n.b)}"><p class="er" role="alert">${S.nerr}</p><button class="ins" data-add="1">${S.busy?'추가하는 중입니다':S.sure?'다른 아이입니다. 추가하기':'추가하기'}</button>${S.pc?'':'<button class="more" data-form="">닫기</button>'}${VIEW?'<div class="nt">출석은 출석 앱에도 같은 이름으로 추가해야 보입니다. 두 번 나오지 않고 한 아이로 이어집니다.</div>':APP?'<div class="nt">출석 앱에는 따로 추가합니다. 같은 이름이면 두 번 나오지 않고 한 아이로 이어집니다.</div>':''}</div>`:'<button class="ins" style="margin:0 0 12px" data-form="1">새 친구, 빠진 아이 추가</button>'};
   const done=()=>S.nok?`<div class="gd" role="status">${S.nok}</div>`:'';
   const sure=(t,y)=>`<div class="sr" role="alertdialog"><span>${t}</span>${y?`<button class="y" data-yes="1">${y}</button>`:''}<button data-no="1">${y?'취소':'닫기'}</button></div>`;
   const ged=()=>{if(!S.ge)return'<button class="ins" data-ge="1">목장 추가, 이름 바꾸기, 삭제</button>';
@@ -315,7 +315,7 @@ function App(el){
     <div class="h3">목장마다</div><table class="row sm">${headG}<tbody>${rowsG(()=>1)}</tbody><tfoot><tr><td>모두</td><td>${u.all}</td><td>${u.a}</td><td>${u.q}</td><td>${u.c}</td></tr></tfoot></table>${ins()}${tabs()}<button class="bk ch" data-out="1">${S.role} 화면 나가기</button>`},
   kids:()=>`<div class="tt">모든 아이</div>${wk()}<table class="al"><colgroup><col style="width:54px"><col style="width:44px"><col></colgroup><tbody>${each((g,i)=>{const n=p=>cnt(g.k,k=>k.w[S.w][p]),no=noYet(g,S.w)||!g.k.length;
     return`<tr class="gh"><td colspan="3"><button data-g="${i}">${g.n}<span>${!g.k.length?'':no?'<b class="red">아직 안 적음</b>':`출석 ${n('a')}/${g.k.length}, 큐티 ${n('q')}, 연락 ${n('c')}`}</span></button></td></tr>${no?`<tr><td colspan="3" class="t" style="color:#5b5f66">${g.k.map(k=>k.name).join(', ')||'아직 배정된 아이가 없습니다'}</td></tr>`:g.k.map(k=>`<tr class="${k.w[S.w].a===0?'ab':''}"><td class="n">${k.name}</td><td>${AT(k,S.w)}</td><td class="t">${TX(k.w[S.w])}</td></tr>`).join('')}`})}</tbody></table>${tabs()}`,
-  summ:()=>{const m=M(),cw=m.length>4?40:46;return`${mt(`${mon(S.w)}월 모든 목장 일지`)}<div class="st">주일마다 출석한 인원</div><table class="row sm"><colgroup><col><col style="width:${cw}px">${m.map(()=>`<col style="width:${cw}px">`).join('')}</colgroup><thead><tr><th>목장</th><th>인원</th>${m.map(w=>`<th>${day(w)}</th>`).join('')}</tr></thead><tbody>${each((g,i)=>`<tr><td class="l"><button data-g="${i}"${m.length>4?' style="font-size:14.5px;padding-left:8px"':''}>${g.n}</button></td><td class="v">${g.k.length}</td>${m.map(w=>w>LAST?'<td></td>':noYet(g,w)&&!VIEW?'<td class="red" style="font-size:12.5px;line-height:1.25">안<br>적음</td>':`<td class="v">${cnt(g.k,k=>k.w[w].a)}</td>`).join('')}</tr>`)}</tbody><tfoot><tr><td>모두</td><td>${sumUp(B,S.w).all}</td>${m.map(w=>`<td>${w>LAST?'':sumUp(B,w).a}</td>`).join('')}</tr></tfoot></table>${tabs()}`},
+  summ:()=>{const m=M(),cw=m.length>4?40:46;return`${mt(`${mon(S.w)}월 모든 목장 일지`)}<div class="st">주일마다 출석한 인원</div><table class="row sm"><colgroup><col><col style="width:${cw}px">${m.map(()=>`<col style="width:${cw}px">`).join('')}</colgroup><thead><tr><th>목장</th><th>인원</th>${m.map(w=>`<th>${day(w)}</th>`).join('')}</tr></thead><tbody>${each((g,i)=>`<tr><td class="l"><button data-g="${i}"${m.length>4?' style="font-size:14.5px;padding-left:8px"':''}>${g.n}</button></td><td class="v">${g.k.length}</td>${m.map(w=>w>LAST?'<td></td>':noYet(g,w)&&!VIEW&&g.k.every(k=>k.w[w].a===null)?'<td class="red" style="font-size:12.5px;line-height:1.25">안<br>적음</td>':`<td class="v">${cnt(g.k,k=>k.w[w].a)}</td>`).join('')}</tr>`)}</tbody><tfoot><tr><td>모두</td><td>${sumUp(B,S.w).all}</td>${m.map(w=>`<td>${w>LAST?'':sumUp(B,w).a}</td>`).join('')}</tr></tfoot></table>${tabs()}`},
   assign:()=>{const gr=S.gr||nog()?S.gr:1,T=ORD,n=T.length;return`<div class="tt">목장 배정</div><div class="st">${left()}</div><div class="tab gt" style="margin:0 0 8px">${grs().map(x=>`<button class="${x===gr?'on':''}" data-gr="${x}">${x?x+'학년':'없음'}</button>`).join('')}</div><p class="how">아이 이름 옆에서 들어갈 목장의 동그라미를 누릅니다. 파란 동그라미가 그 아이의 목장입니다. 한 번 더 누르면 빠집니다.</p><table class="as${n>8?' mx':''}"><colgroup><col style="width:${n>6?62:74}px"></colgroup><thead><tr><th>이름</th>${T.map(t=>`<th${n>4?' class="th"':''}>${gn(t).replace(/^(\d+)목장$/,'$1<wbr>목장')}</th>`).join('')}</tr></thead>${rows(gr,T)}<tfoot><tr><td>모두</td>${T.map(t=>`<td>${B[t].k.length}${n>6?'':'명'}</td>`).join('')}</tr></tfoot></table><div class="nt">누르면 바로 저장됩니다.</div>${ged()}${tabs()}`},
   list:()=>`<div class="tt">아이 명단</div><div class="st">모두 ${KIDS.length}명${nog()?`, 학년이 없는 아이 ${nog()}명`:''}</div>${done()}${form()}<div class="tab lt">${[0,1,2,3,4,5,6].map(x=>`<button class="${S.lg===x?'on':''}" data-lg="${x}">${x?x+'학년':'없음'}<small>${cnt(KIDS,k=>x?k.gr===x:!(k.gr>=1&&k.gr<=6))}</small></button>`).join('')}</div><table class="as"><colgroup><col style="width:74px"></colgroup><thead><tr><th>이름</th>${[1,2,3,4,5,6].map(x=>`<th>${x}학년</th>`).join('')}</tr></thead>${gt(S.lg)}</table><div class="nt">${lh()}</div>${dm()}${tabs()}`
   };
@@ -388,7 +388,7 @@ function App(el){
     else if(d.g)go({g:+d.g,from:S.role==='목자'&&+d.g===S.me?'':S.s,s:'log',open:d.ko?+d.ko:-1,all:false});
     else if(d.o)go({open:S.open===+d.o?-1:+d.o,all:false});
     else if(d.all)go({all:true});
-    else if(d.c){const[i,p]=d.c.split(','),x=B[S.g].k[i].w[S.w];put(S.g,+i,S.w,p,p==='c'?(x.c+1)%4:p==='a'?(x.a===null?1:x.a?0:null):x[p]?0:1,who2(),700);S.st='wait';draw()}
+    else if(d.c){const[i,p]=d.c.split(','),x=B[S.g].k[i].w[S.w];put(S.g,+i,S.w,p,p==='c'?(x.c+1)%4:p==='a'?(x.ap?(x.a?0:1):x.a===null?1:x.a?0:null):x[p]?0:1,who2(),700);S.st='wait';draw()}
     else if(d.gr)go({gr:+d.gr});
     else if(d.lg){snap();go({lg:+d.lg})}
     else if('form'in d){go({adding:!!d.form,nerr:'',nok:'',sure:false});if(d.form)el.querySelector('#nm').focus()}
