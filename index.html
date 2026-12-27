@@ -193,7 +193,7 @@ td .dx{color:var(--red);font-weight:600;font-size:14.5px}.as td.sq{padding:0}.as
 .me{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-10px 0 -4px;font-size:13px}.me span{font-weight:600;color:var(--pen)}
 .me button{flex:none;height:44px;padding:0;border:0;background:none;font-size:13px;color:inherit;text-decoration:underline;text-underline-offset:3px}
 .ck button{flex:none;height:44px;padding:0 12px;border:1px solid var(--line);font-size:14.5px;font-weight:600;background:#fff;color:var(--ink)}
-.rl{margin:0 0 8px}.rl button{height:58px;line-height:1.25;flex:1 1 0}.ct{text-align:center}
+.rl{margin:0 0 8px}.rl button{flex:1 1 0}.ct{text-align:center}
 .row em{font-style:normal;font-weight:600;font-size:13px;color:var(--pen);margin-left:8px}
 .ck p{display:flex;gap:8px;margin:7px 0 2px}.ck button{flex:1}.ck p button:first-child{background:var(--ink);color:#fff}
 .pc .ck{display:flex;align-items:center;gap:16px}.pc .ck p{margin:0}.pc .ck button{flex:none;padding:0 18px}
@@ -260,8 +260,8 @@ const blank=x=>(VIEW||x.a===null||x.ap===1)&&!x.q&&!x.c&&!x.t&&!x.pr&&!x.ask;
 const noYet=(g,w)=>g.k.length>0&&g.k.every(k=>blank(k.w[w]));
 const sumUp=(B,w)=>{const f=p=>B.reduce((s,g)=>s+cnt(g.k,k=>k.w[w][p]),0);return{all:B.reduce((s,g)=>s+g.k.length,0),a:f('a'),q:f('q'),c:f('c'),none:ORD.map(i=>B[i]).filter(g=>noYet(g,w)).map(g=>g.n)}};
 const first=(B,w)=>B.flatMap((g,gi)=>g.k.map((k,ki)=>({k,g,gi,ki,n:run(k,w),x:k.w[w]}))).filter(o=>o.n||o.x.pr).sort((a,b)=>b.n-a.n);
-const RN={'목자':'목자','팀장':'팀장, 부장, 부감','목사님':'교역자'};
-const RD={'목자':'맡은 목장을 적습니다. 다른 목장은 보기만 합니다.','팀장':'모든 목장을 보고, 빠진 곳을 대신 적습니다.','목사님':'모든 목장을 보고 적으며, 목장 배정과 명단도 고칩니다.'};
+const RN={'목자':'목자','팀장':'관리자','목사님':'교역자'};
+const RD={'목자':'맡은 목장을 적습니다. 다른 목장은 보기만 합니다.','팀장':'팀장, 부장, 부감이 고릅니다. 모든 목장을 보고, 빠진 곳을 대신 적습니다.','목사님':'모든 목장을 보고 적으며, 목장 배정과 명단도 고칩니다.'};
 function App(el){
   const S={s:'wait',role:'목자',token:'',me:-1,g:-1,w:0,open:-1,all:false,gr:1,pin:'',need:'',perr:'',app:'',from:'',pc:false,st:'',msg:'',fail:'',lg:0,snap:{},adding:false,nw:{name:'',b:'',gr:0,g:-1},nerr:'',nok:'',sure:false,ge:false,gt:{},gerr:'',gok:'',ask:'',del:false};
   const ofG=x=>KIDS.filter(k=>x?k.gr===x:!(k.gr>=1&&k.gr<=6)),grs=()=>nog()?[1,2,3,4,5,6,0]:[1,2,3,4,5,6],gn=t=>E(G[t].n.replace(/^저학년 /,'').replace(/([^년]) 목장$/,'$1'));
@@ -310,13 +310,13 @@ function App(el){
   const ged=()=>{if(!S.ge)return'<button class="ins" data-ge="1">목장 추가, 이름 바꾸기, 삭제</button>';
     const one=i=>`<div class="gl"><input data-n="${i}" type="text" maxlength="12" autocomplete="off" aria-label="${B[i].n} 이름" value="${E(S.gt[i]??G[i].n)}"><span>${B[i].k.length}명</span><button data-off="${i}" aria-label="${B[i].n} 삭제">삭제</button></div>${S.ask==='g'+i?sure(ORD.length<2?'목장은 하나 이상 있어야 합니다. 새 목장을 먼저 추가해 주세요.':`「${B[i].n}」 삭제할까요? ${B[i].k.length?`아이 ${B[i].k.length}명은 지워지지 않고 「목장이 없는 아이」가 됩니다. `:''}적은 일지는 남습니다.`,ORD.length<2?'':'삭제하기'):''}`;
     return`<div class="fm ge"><p class="er" role="alert">${S.gerr}</p><p class="gk" role="status">${S.gok}</p><div class="gc"><b>목장</b><div class="gr">${ORD.map(one).join('')}</div>${ORD.length<10?'<button class="gp" data-gp="1">목장 추가</button>':''}</div><div class="nt">이름은 고치면 바로 저장되고, 배정과 지난 일지도 새 이름으로 이어집니다.</div><button class="more" data-ge="">닫기</button></div>`};
-  const tag=()=>({'팀장':'관리자','목사님':'교역자'})[S.role]||'';
+  const tag=()=>S.role==='목자'?'':RN[S.role];
   const meb=()=>`<div class="me"><span>${tag()}</span><button data-chg="1">역할, 목장 바꾸기</button></div>`;
-  const chk=()=>S.role==='목자'&&S.g===S.me&&LS.get('ok')!==String(S.me)?`<div class="gd ck"><span>이 기기는 「${B[S.me].n}」 목자로 되어 있습니다. 맞나요?<br>다른 목장이거나 팀장, 부장, 부감이면 「바꾸기」를 누릅니다.</span><p><button data-ok="1">맞습니다</button><button data-chg="1">바꾸기</button></p></div>`:'';
+  const chk=()=>S.role==='목자'&&S.g===S.me&&LS.get('ok')!==String(S.me)?`<div class="gd ck"><span>이 기기는 「${B[S.me].n}」 목자로 되어 있습니다. 맞나요?<br>다른 목장이거나 관리자(팀장, 부장, 부감)면<br>「바꾸기」를 누릅니다.</span><p><button data-ok="1">맞습니다</button><button data-chg="1">바꾸기</button></p></div>`:'';
   const V={
   door:()=>`<div class="door"><div class="tt">목장 일지</div><div class="cv pw"><label for="pw">받으신 숫자 네 자리</label>${num()}</div><div class="st">이 기기에서 한 번만 넣습니다</div><div class="st">팀장, 부장, 부감과 교역자는<br>목자 숫자 말고 따로 받은 숫자를 넣습니다</div></div>`,
   pick:()=>{const chg=S.role!=='목자'||S.me>=0,R=S.need||'목자',same=S.need&&S.need===S.role&&S.token;
-    return`<div class="tt">${chg?'역할, 목장 바꾸기':'맡으신 역할'}</div><div class="st">${chg?`지금: ${who()}`:'한 번 고르면 다음부터 바로 열립니다'}</div><div class="tab rl">${Object.keys(RN).map(x=>`<button class="${x===R?'on':''}" data-role="${x}" aria-pressed="${x===R}">${RN[x].replace(', ','<br>')}</button>`).join('')}</div><p class="how">${RD[R]}</p>${same?'<div class="dn">지금 이 역할로 쓰고 있습니다</div>':S.need?`<div class="cv pw"><label for="pw">${RN[S.need]} 숫자 네 자리</label>${num()}</div><div class="nt ct">목자 숫자가 아니라 따로 받은 숫자를 넣습니다</div>`:`<div class="h3">맡으신 목장을 누릅니다</div><table class="row"><colgroup><col><col style="width:76px"></colgroup><thead><tr><th>목장</th><th>인원</th></tr></thead><tbody>${each((g,i)=>`<tr><td class="l"><button data-me="${i}">${g.n}${S.role==='목자'&&i===S.me?'<em>지금 목장</em>':''}</button></td><td class="v">${g.k.length}명</td></tr>`)}</tbody></table>`}${chg?'<button class="gp" data-keep="1">바꾸지 않고 돌아가기</button>':ins()}`},
+    return`<div class="tt">${chg?'역할, 목장 바꾸기':'맡으신 역할'}</div><div class="st">${chg?`지금: ${who()}`:'한 번 고르면 다음부터 바로 열립니다'}</div><div class="tab rl">${Object.keys(RN).map(x=>`<button class="${x===R?'on':''}" data-role="${x}" aria-pressed="${x===R}">${RN[x]}</button>`).join('')}</div><p class="how">${RD[R]}</p>${same?'<div class="dn">지금 이 역할로 쓰고 있습니다</div>':S.need?`<div class="cv pw"><label for="pw">${RN[S.need]} 숫자 네 자리</label>${num()}</div><div class="nt ct">목자 숫자가 아니라 따로 받은 숫자를 넣습니다</div>`:`<div class="h3">맡으신 목장을 누릅니다</div><table class="row"><colgroup><col><col style="width:76px"></colgroup><thead><tr><th>목장</th><th>인원</th></tr></thead><tbody>${each((g,i)=>`<tr><td class="l"><button data-me="${i}">${g.n}${S.role==='목자'&&i===S.me?'<em>지금 목장</em>':''}</button></td><td class="v">${g.k.length}명</td></tr>`)}</tbody></table>`}${chg?'<button class="gp" data-keep="1">바꾸지 않고 돌아가기</button>':ins()}`},
   log:()=>{const g=B[S.g],ks=g.k,w=S.w,ed=S.role!=='목자'||S.g===S.me,n=p=>cnt(ks,k=>k.w[w][p]),ab=cnt(ks,k=>k.w[w].a===0),no=cnt(ks,k=>k.w[w].a===null);
     return`${S.from?`<button class="bk" data-s="${S.from}">${BACK[S.from]}</button>`:''}<div class="tt">${g.n} 일지</div>${wk()}${chk()}${ed?guide(g):'<div class="ro">다른 목장이라 보기만 됩니다</div>'}
     <table><colgroup><col style="width:56px"><col style="width:46px"><col style="width:44px"><col style="width:44px"><col></colgroup><thead><tr><th>이름</th><th>출석</th><th>큐티</th><th>연락</th><th>들은 이야기</th></tr></thead><tbody>${ks.map((k,i)=>{const x=k.w[w],cell=(p,h,l)=>ed&&!(VIEW&&p==='a')?`<td><button data-c="${i},${p}" aria-label="${k.name} ${l}">${h}</button></td>`:`<td>${h}</td>`;
