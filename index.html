@@ -7,6 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="목장 일지"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:title" content="목장 일지"><meta property="og:description" content="누르면 목장 일지가 열립니다">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box}
@@ -197,6 +198,17 @@ td .dx{color:var(--red);font-weight:600;font-size:14.5px}.as td.sq{padding:0}.as
 .row em{font-style:normal;font-weight:600;font-size:13px;color:var(--pen);margin-left:8px}
 .ck p{display:flex;gap:8px;margin:7px 0 2px}.ck button{flex:1}.ck p button:first-child{background:var(--ink);color:#fff}
 .pc .ck{display:flex;align-items:center;gap:16px}.pc .ck p{margin:0}.pc .ck button{flex:none;padding:0 18px}
+
+.hw{border:1px solid var(--line);background:#f5f7fe;padding:5px 8px 6px;margin:0 0 9px;font-size:14px;line-height:1.3}
+.hw p{display:flex;gap:11px;align-items:center;margin:0;min-height:25px}
+.hw b{font-weight:700}.hw span{color:var(--pen);font-weight:700;white-space:nowrap}
+.hw small{font-size:12px;font-weight:500;color:#5b5f66}.hw em{font-style:normal}
+.hw i{display:inline-block;width:13px;height:13px;border:2px solid var(--pen);border-radius:50%;vertical-align:-1.5px;margin-right:3px}
+.hw .l{display:block;min-height:0;font-size:13px;color:#3d4148;margin-top:3px}
+.pc .hw{display:flex;flex-wrap:wrap;align-items:center;gap:0 30px;padding:4px 12px;font-size:14.5px}
+.pc .hw p{gap:9px}.pc .hw small{font-size:13px}.pc .hw .l{margin:0;font-size:14px}
+.pl{position:fixed;left:50%;top:calc(5px + env(safe-area-inset-top));transform:translateX(-50%);z-index:6;background:#1b1d21;color:#fff;font-size:14.5px;font-weight:700;line-height:1;padding:12px 18px;pointer-events:none;white-space:nowrap}
+.pl[hidden]{display:none}
 </style></head><body class="live">
 <div class="sh" id="W"></div>
 <script>
@@ -206,14 +218,14 @@ addEventListener('hashchange',()=>location.reload());
 const st=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}return''};
 const SRV=[Q.get('s'),st('mj:s')].find(x=>/^[\w-]+$/.test(x||''))||'';if(SRV)st('mj:s',SRV);
 const LS={get:k=>SRV?st('mj:'+SRV+':'+k):'',set(k,v){if(SRV)st('mj:'+SRV+':'+k,v||'')}};
-const KEY=SRV?Q.get('k')||LS.get('k'):'';if(KEY)LS.set('k',KEY);
+const KEY=SRV?Q.get('k')||LS.get('k'):'';if(KEY!==LS.get('k'))LS.set('c','');if(KEY)LS.set('k',KEY);
 let DOOR=LS.get('d');
 const API=BASE+SRV+'/exec';
 const HOW=['','전화','문자','만남'],NONE={a:null,q:0,c:0,t:'',pr:'',ask:''};
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let G=[],B=[],KIDS=[],ORD=[],VIEW=false,APP=false,WK=[],LAST=0,YEAR=0,R={};
 let pend={};try{pend=JSON.parse(LS.get('q')||'{}')}catch{}
-let changing=0,seq=0,saved=0,sending=null,timer=0,wait=0,net='',lost=false;
+let changing=0,seq=Math.max(0,...Object.values(pend).map(x=>+x.n||0)),saved=0,sending=null,timer=0,wait=0,net='',lost=false;
 const keep=()=>LS.set('q',Object.keys(pend).length?JSON.stringify(pend):'');
 const dn=i=>{const d=WK[i].split('-');return`${+d[1]}월 ${+d[2]}일`};
 const mon=i=>+WK[i].slice(5,7),MW=w=>WK.map((_,i)=>i).filter(i=>mon(i)===mon(w));
@@ -233,25 +245,35 @@ function take(r){
 }
 function build(){ORD=G.map((g,i)=>i).filter(i=>!G[i].off);B=G.map((x,g)=>({n:E(x.n),k:KIDS.filter(k=>k.g===g).map(k=>({...k,name:E(k.name),b:E(k.b),
   w:WK.map(d=>R[k.id+'|'+d]||(R[k.id+'|'+d]={...NONE}))}))}))}
+function stash(){LS.set('c','');if(!DOOR||!G.length)return;
+  const rec=[];for(const k in R){const x=R[k];if(x.a!==null||x.q||x.c||x.t||x.pr||x.ask)rec.push([...k.split('|'),x.a,x.q,x.c,x.t,x.pr,x.ask,x.ap===1?1:0])}
+  LS.set('c',JSON.stringify({t:Date.now(),year:YEAR,view:VIEW,app:APP,gs:G,kids:KIDS,rec}))}
+function unstash(){
+  try{const c=JSON.parse(LS.get('c')||'null'),t=Date.now();
+    if(c&&KEY&&DOOR&&c.t<=t&&t-c.t<15*864e5){take({...c,today:new Date(t+324e5).toISOString().slice(0,10)});return true}}catch{G=[];B=[]}
+  LS.set('c','');return false}
 function put(g,ki,w,p,v,who,ms){const k=B[g].k[ki];k.w[w][p]=v;if(p==='a'&&k.w[w].ap)k.w[w].ap=2;
-  pend[`${k.id}|${WK[w]}|${p}`]={v,g,role:who.role,token:who.token||'',n:++seq};keep();clearTimeout(timer);timer=setTimeout(send,ms)}
+  pend[`${k.id}|${WK[w]}|${p}`]={v,g,role:who.role,token:who.token||'',n:++seq,t:Date.now()};keep();clearTimeout(timer);timer=setTimeout(send,ms)}
 async function send(last){
   clearTimeout(timer);if(sending&&!last)return;
   const all=Object.keys(pend);if(!all.length){tell('');return}
   const h=pend[all[0]],same=all.filter(k=>['g','role','token'].every(x=>pend[k][x]===h[x])).slice(0,200),n=same.map(k=>pend[k].n);
-  const ops=same.map(k=>{const[id,d,p]=k.split('|');return{id,d,p,v:pend[k].v}});
+  const ops=same.map(k=>{const[id,d,p]=k.split('|');return{id,d,p,v:pend[k].v,t:pend[k].t}});
   sending=1;tell('wait');
   try{
     const r=await call({op:'save',g:h.g,role:h.role,token:h.token,ops},last?{keepalive:true}:{});
     if(r.err==='key'||r.err==='role'||r.err==='door'){sending=null;tell(r.err,h.role);return}
     if(!r.ok)throw Error(r.err);
-    same.forEach((k,i)=>{if(pend[k]&&pend[k].n===n[i])delete pend[k]});saved++;keep();wait=0;sending=null;
-    if(r.bad.length)lost=true;
+    same.forEach((k,i)=>{if(pend[k]&&pend[k].n===n[i])delete pend[k]});saved++;keep();stash();wait=0;sending=null;
+    if(r.bad.length)lost=true;if(r.skip)later(0);
     if(Object.keys(pend).length)timer=setTimeout(send,300);else if(lost){lost=false;tell('no');reload(true)}else tell('ok');
   }catch(e){sending=null;wait=Math.min(60,wait*2||4);tell('off');timer=setTimeout(send,wait*1000)}
 }
 addEventListener('online',()=>{wait=0;send()});
-addEventListener('visibilitychange',()=>{if(document.hidden){if(Object.keys(pend).length)send(true)}else reload()});
+let gone=-1;
+const bye=()=>{if(Object.keys(pend).length&&gone!==seq){gone=seq;send(true)}};
+addEventListener('visibilitychange',()=>{if(document.hidden)bye();else{gone=-1;reload()}});
+addEventListener('pagehide',bye);
 const O=v=>v?'<i></i>':'',cnt=(ks,f)=>ks.filter(f).length;
 const run=(k,w)=>{let n=0;if(k.w[w].a!==0)return 0;for(let i=w;i>=0&&k.w[i].a!==1;i--)if(k.w[i].a===0)n++;return n};
 const AT=(k,w)=>{const a=k.w[w].a,n=run(k,w);return a===1?'<i></i>':a===0?`<span class="x">결석${n>1?`<u>${n}주째</u>`:''}</span>`:''};
@@ -274,7 +296,7 @@ function App(el){
     const c0=S.s==='log'&&S.from?S.from:S.s,cur=S.pc&&c0==='kids'?'sum':c0;return`<div class="tab">${T.map(([k,n])=>`<button class="${k===cur?'on':''}" data-s="${k}">${n}</button>`).join('')}</div>`};
   const nine=k=>{const a=[...Array(9)].map((_,i)=>k.w[S.w-8+i]||NONE),t0=new Date(WK[S.w]+'T00:00:00Z').getTime();
     const lab=a.map((_,i)=>{const t=new Date(t0+(i-8)*6048e5);return`${t.getUTCMonth()+1}/${t.getUTCDate()}`});
-    return`<table class="in"><colgroup><col style="width:32px"></colgroup><tr><th></th>${lab.map(x=>`<th>${x}</th>`).join('')}</tr>${[['출석','a'],['큐티','q'],['연락','c']].map(([n,p])=>`<tr><th>${n}</th>${a.map(x=>`<td>${O(x[p])}</td>`).join('')}</tr>`).join('')}</table>`};
+    return`<table class="in"><colgroup><col style="width:32px"></colgroup><tr><th></th>${lab.map(x=>`<th>${x}</th>`).join('')}</tr>${[['출석','a'],['큐티','q'],['심방','c']].map(([n,p])=>`<tr><th>${n}</th>${a.map(x=>`<td>${O(x[p])}</td>`).join('')}</tr>`).join('')}</table>`};
   const past=k=>{const a=[];for(let w=S.w-1;w>=0;w--){const x=k.w[w];if(x.t||x.pr)a.push([dn(w),x.a===1?'주일':HOW[x.c]||(x.a===0?'결석':''),(x.a===0&&x.c?'결석. ':'')+TX(x)])}
     return(S.all?a:a.slice(0,5)).map(p=>`<p><b>${p[0]}</b><em>${p[1]}</em><span>${p[2]}</span></p>`).join('')+(a.length>5&&!S.all?`<button class="more" data-all="1">지난 이야기 ${a.length}개 모두 보기</button>`:'')||'<p><span class="old">아직 없습니다</span></p>'};
   const missing=()=>{const m=sumUp(B,S.w).none;return m.length?`<div class="miss">아직 안 적은 목장: ${m.join(', ')}</div>`:''};
@@ -286,12 +308,13 @@ function App(el){
   const none=n=>`<tr><td colspan="${n}" class="old" style="height:60px;font-size:14.5px">아직 배정된 아이가 없습니다</td></tr>`;
   const box=(i,p,l,v,ed)=>`<h4>${l}</h4><div class="ask" ${ed?`contenteditable="true" role="textbox" aria-label="${l}" data-f="${i},${p}"${ph(B[S.g].k[i],p)}`:''}>${E(v)}</div>`;
   const rowsG=ok=>each((g,i)=>{if(!ok(i))return'';const n=p=>cnt(g.k,k=>k.w[S.w][p]);return`<tr><td class="l"><button data-g="${i}">${g.n}</button></td><td class="v">${g.k.length}</td>${noYet(g,S.w)?'<td colspan="3" class="red">아직 안 적음</td>':['a','q','c'].map(p=>`<td class="v">${n(p)}</td>`).join('')}</tr>`});
-  const headG='<colgroup><col><col style="width:50px"><col style="width:50px"><col style="width:50px"><col style="width:50px"></colgroup><thead><tr><th>목장</th><th>인원</th><th>출석</th><th>큐티</th><th>연락</th></tr></thead>';
-  const svt=()=>S.st==='wait'?'저장하는 중입니다':S.st==='off'?'아직 저장되지 않았습니다':S.pc?(S.st==='ok'?'저장됐습니다':''):S.st==='ok'?'저장됐습니다. 모두가 함께 봅니다.':'기도할 것은 이름을 눌러 적고, 모두가 함께 봅니다.';
+  const headG='<colgroup><col><col style="width:50px"><col style="width:50px"><col style="width:50px"><col style="width:50px"></colgroup><thead><tr><th>목장</th><th>인원</th><th>출석</th><th>큐티</th><th>심방</th></tr></thead>';
+  const svt=()=>S.st==='new'?'새 내용을 받는 중입니다':S.st==='wait'?'저장하는 중입니다':S.st==='off'?'아직 저장되지 않았습니다':S.pc?(S.st==='ok'?'저장됐습니다':''):S.st==='ok'?'저장됐습니다. 모두가 함께 봅니다.':'기도할 것은 이름을 눌러 적고, 모두가 함께 봅니다.';
   const sv=()=>`<span class="sv${S.st?' on':''}" role="status">${svt()}</span>`;
-  const NET={off:'인터넷이 고르지 않아 아직 저장되지 않았습니다. 적은 것은 이 기기에 남아 있고, 이어지면 저절로 저장됩니다.',no:'목장이 바뀐 아이가 있어 방금 적은 것 가운데 일부는 저장되지 않았습니다.'};
+  const NET={old:'인터넷이 고르지 않아 지난번에 본 내용을 보여 드립니다. 이어지면 저절로 새 내용으로 바뀝니다.',off:'인터넷이 고르지 않아 아직 저장되지 않았습니다. 적은 것은 이 기기에 남아 있고, 이어지면 저절로 저장됩니다.',no:'목장이 바뀐 아이가 있어 방금 적은 것 가운데 일부는 저장되지 않았습니다.'};
   const bar=()=>S.msg?`<div class="net" role="alert">${NET[S.msg]}</div>`:'';
-  const guide=g=>noYet(g,S.w)?`<div class="gd">${VIEW?'출석은 출석 담당 선생님이 적은 대로 보입니다. 큐티 칸은 누르면 동그라미가 됩니다. ':'출석 칸은 한 번 누르면 동그라미, 한 번 더 누르면 결석입니다. '}연락 칸은 누를 때마다 전화, 문자, 만남으로 바뀝니다. 이야기는 빈칸을 눌러 적습니다.</div>`:'';
+  const hw=(n,...a)=>`<p><b>${n}</b>${a.map((x,i)=>`<span><small>${['한 번','두 번','세 번'][i]}</small> ${x}</span>`).join('')}</p>`,RING='<i role="img" aria-label="동그라미"></i>';
+  const guide=()=>`<div class="hw">${VIEW?'<p class="l">출석은 출석 담당 선생님이 적은 대로 보입니다.</p>':hw('출석',RING+'출석','<em class="red">결석</em>')}${hw('큐티',RING+'했음')}${hw('심방',...HOW.slice(1).map(x=>`<em>${x}</em>`))}</div>`;
   const IC='<span class="ic">목장<br>일지</span>',ins=()=>S.pc||INST.on?'':S.app==='done'?'<div class="dn">홈 화면에 「목장 일지」가 생겼습니다</div>':S.app==='menu'?'<div class="dn">브라우저 메뉴에서 「홈 화면에 추가」를 누릅니다</div>':`<button class="ins" data-app="1">${S.app==='hold'?'잠시만 기다려 주세요':S.app==='ready'?'이제 누르면 설치됩니다':'폰에 앱으로 넣기'}</button>`;
   const lay=()=>S.pc?'':S.app==='ip'?`<div class="scr lo"><div class="bb" role="dialog" aria-label="홈 화면에 추가"><span>공유 버튼 <svg viewBox="0 0 20 24" width="17" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="공유"><path d="M6 9H3v13h14V9h-3M10 15V2M6 6l4-4 4 4"/></svg> 을 누르고<br><b>「홈 화면에 추가」</b>를 고릅니다</span><button data-app="x">닫기</button></div></div>`:'';
   const M=()=>MW(S.w),day=w=>+WK[w].slice(8)+'일',mv=n=>{const m=mon(S.w)+n,a=WK.map((_,i)=>i).filter(i=>i<=LAST&&mon(i)===m);return a.length?a[a.length-1]:-1};
@@ -318,17 +341,17 @@ function App(el){
   pick:()=>{const chg=S.role!=='목자'||S.me>=0,R=S.need||'목자',same=S.need&&S.need===S.role&&S.token;
     return`<div class="tt">${chg?'역할, 목장 바꾸기':'맡으신 역할'}</div><div class="st">${chg?`지금: ${who()}`:'한 번 고르면 다음부터 바로 열립니다'}</div><div class="tab rl">${Object.keys(RN).map(x=>`<button class="${x===R?'on':''}" data-role="${x}" aria-pressed="${x===R}">${RN[x]}</button>`).join('')}</div><p class="how">${RD[R]}</p>${same?'<div class="dn">지금 이 역할로 쓰고 있습니다</div>':S.need?`<div class="cv pw"><label for="pw">${RN[S.need]} 숫자 네 자리</label>${num()}</div><div class="nt ct">목자 숫자가 아니라 따로 받은 숫자를 넣습니다</div>`:`<div class="h3">맡으신 목장을 누릅니다</div><table class="row"><colgroup><col><col style="width:76px"></colgroup><thead><tr><th>목장</th><th>인원</th></tr></thead><tbody>${each((g,i)=>`<tr><td class="l"><button data-me="${i}">${g.n}${S.role==='목자'&&i===S.me?'<em>지금 목장</em>':''}</button></td><td class="v">${g.k.length}명</td></tr>`)}</tbody></table>`}${chg?'<button class="gp" data-keep="1">바꾸지 않고 돌아가기</button>':ins()}`},
   log:()=>{const g=B[S.g],ks=g.k,w=S.w,ed=S.role!=='목자'||S.g===S.me,n=p=>cnt(ks,k=>k.w[w][p]),ab=cnt(ks,k=>k.w[w].a===0),no=cnt(ks,k=>k.w[w].a===null);
-    return`${S.from?`<button class="bk" data-s="${S.from}">${BACK[S.from]}</button>`:''}<div class="tt">${g.n} 일지</div>${wk()}${chk()}${ed?guide(g):'<div class="ro">다른 목장이라 보기만 됩니다</div>'}
-    <table><colgroup><col style="width:56px"><col style="width:46px"><col style="width:44px"><col style="width:44px"><col></colgroup><thead><tr><th>이름</th><th>출석</th><th>큐티</th><th>연락</th><th>들은 이야기</th></tr></thead><tbody>${ks.map((k,i)=>{const x=k.w[w],cell=(p,h,l)=>ed&&!(VIEW&&p==='a')?`<td><button data-c="${i},${p}" aria-label="${k.name} ${l}">${h}</button></td>`:`<td>${h}</td>`;
-      return`<tr class="${x.a===0?'ab':''}"><td class="n"><button data-o="${i}" aria-expanded="${S.open===i}">${k.name}</button></td>${cell('a',AT(k,w),'출석')}${cell('q',O(x.q),'큐티')}${cell('c',x.c?`<span class="w">${HOW[x.c]}</span>`:'','연락')}<td class="t" ${ed?`contenteditable="true" role="textbox" aria-label="${k.name} 들은 이야기" data-f="${i},t"`:''}>${E(x.t)}</td></tr>${S.open===i?`<tr class="past"><td colspan="5">${box(i,'pr','기도할 것',x.pr,ed)}${box(i,'ask','다음에 물을 것',x.ask,ed)}<h4>지난 아홉 주</h4>${nine(k)}<h4>지난 이야기</h4>${past(k)}<p style="margin-top:6px"><b>생일</b><span>${k.b}</span></p></td></tr>`:''}`}).join('')||none(5)}</tbody><tfoot><tr><td>${ks.length}명</td><td>${n('a')}</td><td>${n('q')}</td><td>${n('c')}</td><td>${!ks.length?'':no===ks.length?'아직 안 적음':`결석 ${ab}명${no?`, 안 적음 ${no}명`:''}`}</td></tr></tfoot></table>
+    return`${S.from?`<button class="bk" data-s="${S.from}">${BACK[S.from]}</button>`:''}<div class="tt">${g.n} 일지</div>${wk()}${chk()}${ed?guide():'<div class="ro">다른 목장이라 보기만 됩니다</div>'}
+    <table><colgroup><col style="width:56px"><col style="width:46px"><col style="width:44px"><col style="width:44px"><col></colgroup><thead><tr><th>이름</th><th>출석</th><th>큐티</th><th>심방</th><th>들은 이야기</th></tr></thead><tbody>${ks.map((k,i)=>{const x=k.w[w],cell=(p,h,l)=>ed&&!(VIEW&&p==='a')?`<td><button data-c="${i},${p}" aria-label="${k.name} ${l}">${h}</button></td>`:`<td>${h}</td>`;
+      return`<tr class="${x.a===0?'ab':''}"><td class="n"><button data-o="${i}" aria-expanded="${S.open===i}">${k.name}</button></td>${cell('a',AT(k,w),'출석')}${cell('q',O(x.q),'큐티')}${cell('c',x.c?`<span class="w">${HOW[x.c]}</span>`:'','심방')}<td class="t" ${ed?`contenteditable="true" role="textbox" aria-label="${k.name} 들은 이야기" data-f="${i},t"`:''}>${E(x.t)}</td></tr>${S.open===i?`<tr class="past"><td colspan="5">${box(i,'pr','기도할 것',x.pr,ed)}${box(i,'ask','다음에 물을 것',x.ask,ed)}<h4>지난 아홉 주</h4>${nine(k)}<h4>지난 이야기</h4>${past(k)}<p style="margin-top:6px"><b>생일</b><span>${k.b}</span></p></td></tr>`:''}`}).join('')||none(5)}</tbody><tfoot><tr><td>${ks.length}명</td><td>${n('a')}</td><td>${n('q')}</td><td>${n('c')}</td><td>${!ks.length?'':no===ks.length?'아직 안 적음':`결석 ${ab}명${no?`, 안 적음 ${no}명`:''}`}</td></tr></tfoot></table>
     <table class="pt">${low()}</table>${ed?`<div class="nt">${sv()}</div>`:''}${tabs()}`},
   month:()=>{const g=B[S.me],m=M(),cw=m.length>4?31:35;return`${mt(`${mon(S.w)}월 ${g.n} 일지`)}<div class="st">출석과 가장 최근 이야기</div><table class="sm"><colgroup><col style="width:${m.length>4?54:58}px">${m.map(()=>`<col style="width:${cw}px">`).join('')}<col></colgroup><thead><tr><th>이름</th>${m.map(w=>`<th${m.length>4?' style="font-size:12.5px"':''}>${day(w)}</th>`).join('')}<th>이야기</th></tr></thead><tbody>${g.k.map(k=>`<tr><td class="n">${k.name}</td>${m.map(w=>k.w[w].a===0?`<td class="red"${m.length>4?' style="font-size:13px"':''}>결석</td>`:`<td>${O(k.w[w].a)}</td>`).join('')}<td class="t">${lately(k)}</td></tr>`).join('')||none(m.length+2)}</tbody><tfoot><tr><td>${g.k.length}명</td>${m.map(w=>`<td>${w>LAST?'':cnt(g.k,k=>k.w[w].a)}</td>`).join('')}<td></td></tr></tfoot></table>${tabs()}`},
   others:()=>`<div class="tt">다른 목장</div>${wk()}<table class="row">${headG}<tbody>${rowsG(i=>i!==S.me)}</tbody></table><div class="nt">목장 이름을 누르면 그 목장 일지가 열립니다</div><button class="bk ch" data-s="pick">맡은 목장 바꾸기</button>${ins()}${tabs()}`,
   sum:()=>{const f=first(B,S.w),u=sumUp(B,S.w);
-    return`<div class="tt">모든 목장 일지</div>${wk()}${missing()}<div class="h3">먼저 볼 아이 ${f.length}명</div><table class="see"><colgroup><col style="width:78px"><col style="width:50px"><col></colgroup><thead><tr><th>이름</th><th>출석</th><th>이야기와 기도</th></tr></thead><tbody>${f.map(o=>`<tr class="${o.n?'ab':''}"><td class="nm"><button data-g="${o.gi}" data-ko="${o.ki}">${o.k.name}<small>${o.g.n}</small></button></td><td>${AT(o.k,S.w)}</td><td class="t">${TX(o.x)}${o.n>=4?'<br><b class="red">교역자가 연락할 차례</b>':''}</td></tr>`).join('')||'<tr><td colspan="3" style="height:44px">없습니다</td></tr>'}</tbody></table>
+    return`<div class="tt">모든 목장 일지</div>${wk()}${missing()}<div class="h3">먼저 볼 아이 ${f.length}명</div><table class="see"><colgroup><col style="width:78px"><col style="width:50px"><col></colgroup><thead><tr><th>이름</th><th>출석</th><th>이야기와 기도</th></tr></thead><tbody>${f.map(o=>`<tr class="${o.n?'ab':''}"><td class="nm"><button data-g="${o.gi}" data-ko="${o.ki}">${o.k.name}<small>${o.g.n}</small></button></td><td>${AT(o.k,S.w)}</td><td class="t">${TX(o.x)}${o.n>=4?'<br><b class="red">교역자가 심방할 차례</b>':''}</td></tr>`).join('')||'<tr><td colspan="3" style="height:44px">없습니다</td></tr>'}</tbody></table>
     <div class="h3">목장마다</div><table class="row sm">${headG}<tbody>${rowsG(()=>1)}</tbody><tfoot><tr><td>모두</td><td>${u.all}</td><td>${u.a}</td><td>${u.q}</td><td>${u.c}</td></tr></tfoot></table>${ins()}${tabs()}<button class="bk ch" data-out="1">${tag()} 화면 나가기</button>`},
   kids:()=>`<div class="tt">모든 아이</div>${wk()}<table class="al"><colgroup><col style="width:54px"><col style="width:44px"><col></colgroup><tbody>${each((g,i)=>{const n=p=>cnt(g.k,k=>k.w[S.w][p]),no=noYet(g,S.w)||!g.k.length;
-    return`<tr class="gh"><td colspan="3"><button data-g="${i}">${g.n}<span>${!g.k.length?'':no?'<b class="red">아직 안 적음</b>':`출석 ${n('a')}/${g.k.length}, 큐티 ${n('q')}, 연락 ${n('c')}`}</span></button></td></tr>${no?`<tr><td colspan="3" class="t" style="color:#5b5f66">${g.k.map(k=>k.name).join(', ')||'아직 배정된 아이가 없습니다'}</td></tr>`:g.k.map(k=>`<tr class="${k.w[S.w].a===0?'ab':''}"><td class="n">${k.name}</td><td>${AT(k,S.w)}</td><td class="t">${TX(k.w[S.w])}</td></tr>`).join('')}`})}</tbody></table>${tabs()}`,
+    return`<tr class="gh"><td colspan="3"><button data-g="${i}">${g.n}<span>${!g.k.length?'':no?'<b class="red">아직 안 적음</b>':`출석 ${n('a')}/${g.k.length}, 큐티 ${n('q')}, 심방 ${n('c')}`}</span></button></td></tr>${no?`<tr><td colspan="3" class="t" style="color:#5b5f66">${g.k.map(k=>k.name).join(', ')||'아직 배정된 아이가 없습니다'}</td></tr>`:g.k.map(k=>`<tr class="${k.w[S.w].a===0?'ab':''}"><td class="n">${k.name}</td><td>${AT(k,S.w)}</td><td class="t">${TX(k.w[S.w])}</td></tr>`).join('')}`})}</tbody></table>${tabs()}`,
   summ:()=>{const m=M(),cw=m.length>4?40:46;return`${mt(`${mon(S.w)}월 모든 목장 일지`)}<div class="st">주일마다 출석한 인원</div><table class="row sm"><colgroup><col><col style="width:${cw}px">${m.map(()=>`<col style="width:${cw}px">`).join('')}</colgroup><thead><tr><th>목장</th><th>인원</th>${m.map(w=>`<th>${day(w)}</th>`).join('')}</tr></thead><tbody>${each((g,i)=>`<tr><td class="l"><button data-g="${i}"${m.length>4?' style="font-size:14.5px;padding-left:8px"':''}>${g.n}</button></td><td class="v">${g.k.length}</td>${m.map(w=>w>LAST?'<td></td>':noYet(g,w)&&!VIEW&&g.k.every(k=>k.w[w].a===null)?'<td class="red" style="font-size:12.5px;line-height:1.25">안<br>적음</td>':`<td class="v">${cnt(g.k,k=>k.w[w].a)}</td>`).join('')}</tr>`)}</tbody><tfoot><tr><td>모두</td><td>${sumUp(B,S.w).all}</td>${m.map(w=>`<td>${w>LAST?'':sumUp(B,w).a}</td>`).join('')}</tr></tfoot></table>${tabs()}`},
   assign:()=>{const gr=S.gr||nog()?S.gr:1,T=ORD,n=T.length;return`<div class="tt">목장 배정</div><div class="st">${left()}</div><div class="tab gt" style="margin:0 0 8px">${grs().map(x=>`<button class="${x===gr?'on':''}" data-gr="${x}">${x?x+'학년':'없음'}</button>`).join('')}</div><p class="how">아이 이름 옆에서 들어갈 목장의 동그라미를 누릅니다. 파란 동그라미가 그 아이의 목장입니다. 한 번 더 누르면 빠집니다.</p><table class="as${n>8?' mx':''}"><colgroup><col style="width:${n>6?62:74}px"></colgroup><thead><tr><th>이름</th>${T.map(t=>`<th${n>4?' class="th"':''}>${gn(t).replace(/^(\d+)목장$/,'$1<wbr>목장')}</th>`).join('')}</tr></thead>${rows(gr,T)}<tfoot><tr><td>모두</td>${T.map(t=>`<td>${B[t].k.length}${n>6?'':'명'}</td>`).join('')}</tr></tfoot></table><div class="nt">누르면 바로 저장됩니다.</div>${ged()}${tabs()}`},
   list:()=>`<div class="tt">아이 명단</div><div class="st">모두 ${KIDS.length}명${nog()?`, 학년이 없는 아이 ${nog()}명`:''}</div>${done()}${form()}<div class="tab lt">${[0,1,2,3,4,5,6].map(x=>`<button class="${S.lg===x?'on':''}" data-lg="${x}">${x?x+'학년':'없음'}<small>${cnt(KIDS,k=>x?k.gr===x:!(k.gr>=1&&k.gr<=6))}</small></button>`).join('')}</div><table class="as"><colgroup><col style="width:74px"></colgroup><thead><tr><th>이름</th>${[1,2,3,4,5,6].map(x=>`<th>${x}학년</th>`).join('')}</tr></thead>${gt(S.lg)}</table><div class="nt">${lh()}</div>${dm()}${tabs()}`
@@ -341,21 +364,21 @@ function App(el){
   const capt=(g,gi,t)=>`<caption><button data-g="${gi}">${g.n}${S.role==='목자'&&gi===S.me?' (우리 목장)':''}</button><span>${t}</span></caption>`;
   const sheetAll=()=>{const w=S.w,u=sumUp(B,w),long=first(B,w).filter(o=>o.n>1),pas=S.role!=='목자';
     return`${topb(wk())}<div class="g4">${each((g,gi)=>{const n=p=>cnt(g.k,k=>k.w[w][p]),no=noYet(g,w);
-      return`<table>${capt(g,gi,no?'':`출석 ${n('a')}/${g.k.length}, 큐티 ${n('q')}, 연락 ${n('c')}`)}${cg([50,39,29,32,0],['이름','출석','큐티','연락','이야기와 기도'])}<tbody>${g.k.map((k,ki)=>{if(no)return`<tr class="nil">${kid(k,gi,ki)}${ki?'':`<td colspan="4" rowspan="${g.k.length}">아직 안 적음</td>`}</tr>`;const x=k.w[w];
+      return`<table>${capt(g,gi,no?'':`출석 ${n('a')}/${g.k.length}, 큐티 ${n('q')}, 심방 ${n('c')}`)}${cg([50,39,29,32,0],['이름','출석','큐티','심방','이야기와 기도'])}<tbody>${g.k.map((k,ki)=>{if(no)return`<tr class="nil">${kid(k,gi,ki)}${ki?'':`<td colspan="4" rowspan="${g.k.length}">아직 안 적음</td>`}</tr>`;const x=k.w[w];
         return`<tr class="${x.a===0?'ab':''}">${kid(k,gi,ki)}<td>${AT(k,w)}</td><td>${O(x.q)}</td><td>${x.c?`<span class="w">${HOW[x.c]}</span>`:''}</td><td class="t">${TX(x)}</td></tr>`}).join('')}</tbody></table>`})}
-      <table class="tot"><caption>${pas?'이번 주 챙길 것':'이번 주 모두'}</caption><colgroup><col style="width:112px"><col></colgroup><tbody><tr><td>모두</td><td class="t">출석 ${u.a}/${u.all}, 큐티 ${u.q}, 연락 ${u.c}</td></tr><tr><td>안 적은 목장</td><td class="t red">${u.none.join(', ')||'없습니다'}</td></tr>${pas?long.map(o=>`<tr class="ab"><td><b>${o.k.name}</b></td><td class="t">${o.g.n}, 결석 ${o.n}주째${o.n>=4?'<br><b class="red">교역자가 연락할 차례</b>':''}</td></tr>`).join(''):''}</tbody></table></div>`};
+      <table class="tot"><caption>${pas?'이번 주 챙길 것':'이번 주 모두'}</caption><colgroup><col style="width:112px"><col></colgroup><tbody><tr><td>모두</td><td class="t">출석 ${u.a}/${u.all}, 큐티 ${u.q}, 심방 ${u.c}</td></tr><tr><td>안 적은 목장</td><td class="t red">${u.none.join(', ')||'없습니다'}</td></tr>${pas?long.map(o=>`<tr class="ab"><td><b>${o.k.name}</b></td><td class="t">${o.g.n}, 결석 ${o.n}주째${o.n>=4?'<br><b class="red">교역자가 심방할 차례</b>':''}</td></tr>`).join(''):''}</tbody></table></div>`};
   const VP={
   pick:()=>`<div class="card">${V.pick()}</div>`,
   log:()=>{const g=B[S.g],ks=g.k,w=S.w,ed=S.role!=='목자'||S.g===S.me,n=p=>cnt(ks,k=>k.w[w][p]),ab=cnt(ks,k=>k.w[w].a===0),no=cnt(ks,k=>k.w[w].a===null);
     const tx=(i,p,l,v)=>`<td class="t" ${ed?`contenteditable="true" role="textbox" aria-label="${ks[i].name} ${l}" data-f="${i},${p}"${p==='t'?'':ph(ks[i],p)}`:''}>${E(v)}</td>`;
-    return`${topb(wk())}${S.from?`<button class="bk" data-s="${S.from}">${S.from==='kids'?BACK.sum:BACK[S.from]}</button>`:''}<div class="cap"><b>${g.n} 일지</b><span>${ed?'':'다른 목장이라 보기만 됩니다'}</span></div>${chk()}${ed?guide(g):''}
-    <table class="lg">${cg([92,72,64,68,0,0,0],['이름','출석','큐티','연락','들은 이야기','기도할 것','다음에 물을 것'])}<tbody>${ks.map((k,i)=>{const x=k.w[w],cell=(p,h,l)=>ed&&!(VIEW&&p==='a')?`<td><button data-c="${i},${p}" aria-label="${k.name} ${l}">${h}</button></td>`:`<td>${h}</td>`;
-      return`<tr class="${x.a===0?'ab':''}"><td class="n"><button data-o="${i}" aria-expanded="${S.open===i}">${k.name}</button></td>${cell('a',AT(k,w),'출석')}${cell('q',O(x.q),'큐티')}${cell('c',x.c?`<span class="w">${HOW[x.c]}</span>`:'','연락')}${tx(i,'t','들은 이야기',x.t)}${tx(i,'pr','기도할 것',x.pr)}${tx(i,'ask','다음에 물을 것',x.ask)}</tr>${S.open===i?`<tr class="past"><td colspan="7"><div class="pp"><div><h4>지난 아홉 주</h4>${nine(k)}</div><div><h4>지난 이야기</h4>${past(k)}<p><b>생일</b><span>${k.b}</span></p></div></div></td></tr>`:''}`}).join('')||none(7)}</tbody><tfoot><tr><td>${ks.length}명</td><td>${n('a')}</td><td>${n('q')}</td><td>${n('c')}</td><td colspan="3">${!ks.length?'':no===ks.length?'아직 안 적음':`결석 ${ab}명${no?`, 안 적음 ${no}명`:''}`}</td></tr></tfoot></table>
+    return`${topb(wk())}${S.from?`<button class="bk" data-s="${S.from}">${S.from==='kids'?BACK.sum:BACK[S.from]}</button>`:''}<div class="cap"><b>${g.n} 일지</b><span>${ed?'':'다른 목장이라 보기만 됩니다'}</span></div>${chk()}${ed?guide():''}
+    <table class="lg">${cg([92,72,64,68,0,0,0],['이름','출석','큐티','심방','들은 이야기','기도할 것','다음에 물을 것'])}<tbody>${ks.map((k,i)=>{const x=k.w[w],cell=(p,h,l)=>ed&&!(VIEW&&p==='a')?`<td><button data-c="${i},${p}" aria-label="${k.name} ${l}">${h}</button></td>`:`<td>${h}</td>`;
+      return`<tr class="${x.a===0?'ab':''}"><td class="n"><button data-o="${i}" aria-expanded="${S.open===i}">${k.name}</button></td>${cell('a',AT(k,w),'출석')}${cell('q',O(x.q),'큐티')}${cell('c',x.c?`<span class="w">${HOW[x.c]}</span>`:'','심방')}${tx(i,'t','들은 이야기',x.t)}${tx(i,'pr','기도할 것',x.pr)}${tx(i,'ask','다음에 물을 것',x.ask)}</tr>${S.open===i?`<tr class="past"><td colspan="7"><div class="pp"><div><h4>지난 아홉 주</h4>${nine(k)}</div><div><h4>지난 이야기</h4>${past(k)}<p><b>생일</b><span>${k.b}</span></p></div></div></td></tr>`:''}`}).join('')||none(7)}</tbody><tfoot><tr><td>${ks.length}명</td><td>${n('a')}</td><td>${n('q')}</td><td>${n('c')}</td><td colspan="3">${!ks.length?'':no===ks.length?'아직 안 적음':`결석 ${ab}명${no?`, 안 적음 ${no}명`:''}`}</td></tr></tfoot></table>
     <div class="nt">${ed?'칸을 눌러 바로 적습니다. Enter를 누르면 아래 아이로 내려갑니다. ':''}이름을 누르면 지난 기록이 펼쳐집니다. ${ed?sv():''}</div>`},
-  month:()=>{const g=B[S.me];return`${topb(mb2())}<div class="cap"><b>${mon(S.w)}월 ${g.n} 일지</b><span></span></div><table class="mo">${cg([92,...M().map(()=>0)],['이름',...M().map(day)])}<tbody>${g.k.map(k=>`<tr><td class="n">${k.name}</td>${M().map(w=>[k.w[w],w]).map(([x,w])=>`<td class="t ${x.a===0?'abc':''}"><div><span class="mk">${AT(k,w)}</span><span>${TX(x)}</span></div></td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><td>${g.k.length}명</td>${M().map(w=>w>LAST?'<td></td>':`<td>출석 ${cnt(g.k,k=>k.w[w].a)}, 큐티 ${cnt(g.k,k=>k.w[w].q)}, 연락 ${cnt(g.k,k=>k.w[w].c)}</td>`).join('')}</tr></tfoot></table>`},
+  month:()=>{const g=B[S.me];return`${topb(mb2())}<div class="cap"><b>${mon(S.w)}월 ${g.n} 일지</b><span></span></div><table class="mo">${cg([92,...M().map(()=>0)],['이름',...M().map(day)])}<tbody>${g.k.map(k=>`<tr><td class="n">${k.name}</td>${M().map(w=>[k.w[w],w]).map(([x,w])=>`<td class="t ${x.a===0?'abc':''}"><div><span class="mk">${AT(k,w)}</span><span>${TX(x)}</span></div></td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><td>${g.k.length}명</td>${M().map(w=>w>LAST?'<td></td>':`<td>출석 ${cnt(g.k,k=>k.w[w].a)}, 큐티 ${cnt(g.k,k=>k.w[w].q)}, 심방 ${cnt(g.k,k=>k.w[w].c)}</td>`).join('')}</tr></tfoot></table>`},
   others:sheetAll,sum:sheetAll,kids:sheetAll,
   summ:()=>`${topb(mb2())}<div class="g4">${each((g,gi)=>`<table>${capt(g,gi,`${g.k.length}명`)}${cg([50,...M().map(()=>M().length>4?30:33),0],['이름',...M().map(day),'최근 이야기'])}<tbody>${g.k.map((k,ki)=>`<tr>${kid(k,gi,ki)}${M().map(w=>k.w[w]).map(x=>x.a===0?'<td class="red sx">결석</td>':`<td>${O(x.a)}</td>`).join('')}<td class="t">${lately(k)}</td></tr>`).join('')}</tbody></table>`)}
-      <table class="tot"><caption>${mon(S.w)}월 모두</caption><thead><tr><th>주일</th><th>출석</th><th>큐티</th><th>연락</th></tr></thead><tbody>${M().filter(w=>w<=LAST).map(w=>{const u=sumUp(B,w);return`<tr><td>${dn(w)}</td><td>${u.a}/${u.all}</td><td>${u.q}</td><td>${u.c}</td></tr>`}).join('')}</tbody></table></div>`,
+      <table class="tot"><caption>${mon(S.w)}월 모두</caption><thead><tr><th>주일</th><th>출석</th><th>큐티</th><th>심방</th></tr></thead><tbody>${M().filter(w=>w<=LAST).map(w=>{const u=sumUp(B,w);return`<tr><td>${dn(w)}</td><td>${u.a}/${u.all}</td><td>${u.q}</td><td>${u.c}</td></tr>`}).join('')}</tbody></table></div>`,
   assign:()=>`${topb('<div></div>')}<div class="cap"><b>목장 배정</b><span>${left()}</span></div><p class="how">아이 이름 옆에서 들어갈 목장의 동그라미를 누릅니다. 파란 동그라미가 그 아이의 목장입니다. 한 번 더 누르면 빠집니다. 누르면 바로 저장됩니다.</p><div class="g6${ORD.length>5?' w':''}">${grs().map(gr=>`<table class="as"><caption>${gr?gr+'학년':'학년이 없는 아이'} ${ofG(gr).length}명</caption>${cg([68,...ORD.map(()=>0)],['이름',...ORD.map(gn)])}${rows(gr,ORD)}</table>`).join('')}</div><div class="nt">지금 목장 인원: ${ORD.map(t=>`${B[t].n} ${B[t].k.length}명`).join(', ')}</div>${ged()}`,
   list:()=>`${topb('<div></div>')}<div class="cap"><b>아이 명단</b><span>모두 ${KIDS.length}명${nog()?`, 학년이 없는 아이 ${nog()}명`:''}. ${lh()}</span></div><div class="g5"><div><div class="h3">새 친구, 빠진 아이 추가</div>${done()}${form()}${dm()}</div>${[[0],[1,2],[3,4],[5,6]].map(c=>`<div>${c.map(x=>`<table class="as"><caption>${x?x+'학년':'학년이 없는 아이'} ${cnt(KIDS,k=>x?k.gr===x:!(k.gr>=1&&k.gr<=6))}명</caption>${cg([76,0,0,0,0,0,0],['이름',1,2,3,4,5,6])}${gt(x)}</table>`).join('')}</div>`).join('')}</div>`
   };
@@ -364,7 +387,9 @@ function App(el){
   const size=()=>{const w=document.documentElement.clientWidth,set=z=>{el.style.zoom=1;el.style.width=w/z+'px';const H=el.getBoundingClientRect().height;el.style.zoom=z;return H*z};el.className='sh '+(S.pc?'pc':'ph');el.style.zoom=1;el.style.width='';if(!S.pc)return;
     let z=Math.min(1.3,Math.max(.92,w/1400));const H=set(z);if(H<=innerHeight)return;
     z=Math.min(z,Math.max(.92,z*innerHeight/H));if(set(z)>innerHeight){el.classList.add('tight');set(z)}};
-  const draw=()=>{const a=document.activeElement,k=el.contains(a)&&['c','a','o','w','gr','to','lg','gk','ng','nt','add','ge','gp'].find(x=>x in a.dataset),q=k&&`[data-${k}="${CSS.escape(a.dataset[k])}"]`;
+  const pl=document.createElement('div');pl.className='pl';pl.hidden=true;pl.setAttribute('aria-hidden','true');document.body.append(pl);let plt=0,pls='';
+  const pill=()=>{const s=S.pc||S.s!=='log'?'':S.st;if(s===pls)return;pls=s;clearTimeout(plt);pl.textContent=s==='wait'?'저장하는 중입니다':'저장됐습니다';pl.hidden=s!=='wait'&&s!=='ok';if(s==='ok')plt=setTimeout(()=>{pl.hidden=true},1800)};
+  const draw=()=>{pill();const a=document.activeElement,k=el.contains(a)&&['c','a','o','w','gr','to','lg','gk','ng','nt','add','ge','gp'].find(x=>x in a.dataset),q=k&&`[data-${k}="${CSS.escape(a.dataset[k])}"]`;
     el.innerHTML=bar()+(S.pc||['wait','door','pick'].includes(S.s)?'':meb())+(S.pc&&VP[S.s]||V[S.s])()+lay();size();if(q)el.querySelector(q)?.focus({preventScroll:true})};
   const typing=()=>!!document.activeElement?.closest?.('[data-f],[data-n],#pw,#nm,#bd');
   const go=o=>{const s=S.s,f=S.from;Object.assign(S,o);if(S.from&&!f)history.pushState(1,'');draw();if(s!==S.s)scrollTo(0,0)};
@@ -375,13 +400,13 @@ function App(el){
     history.replaceState(history.state,'',`#s=${SRV}&k=${encodeURIComponent(KEY)}${S.role==='목자'&&S.me>=0?`&g=${S.me}`:''}`)};
   const PE={pin:'숫자가 맞지 않습니다',lock:'여러 번 틀려 10분 동안 잠겼습니다',shut:'여러 번 틀려 여섯 시간 동안 잠겼습니다',net:'인터넷 연결을 확인해 주세요'};
   const enter=async()=>{const p=S.pin;S.perr='';S.st='';draw();
-    let r;try{r=await call({op:'door',pin:p})}catch{r={err:'net'}}
+    let r;try{r=await call({op:'door',pin:p,load:1})}catch{r={err:'net'}}
     if(S.s!=='door')return;
     if(r.err==='key')return go({s:'wait',fail:'key',pin:''});
     if(r.ok){DOOR=r.d;LS.set('d',DOOR);S.pin='';
       if(r.role!=='목자'){for(const k in pend)if(pend[k].role===r.role)pend[k].token=r.token;keep();LS.set('role',r.role);LS.set('token',r.token);S.role=r.role;S.token=r.token;S.me=-1}
-      if(G.length){mem();go(S.role==='목자'&&S.me<0?{s:'pick'}:home());send()}else go({s:'wait',fail:''});
-      reload(true);return}
+      if(G.length){mem();go(S.role==='목자'&&S.me<0?{s:'pick'}:home());send()}else if(!r.load)go({s:'wait',fail:''});
+      if(r.load)got(r.load);else reload(true);return}
     S.pin='';S.perr=PE[r.err]||'다시 넣어 주세요';draw();el.querySelector('#pw')?.focus()};
   const pin=async()=>{if(S.s==='door')return enter();const role=S.need,p=S.pin;S.perr='';draw();
     let r;try{r=await call({op:'pin',role,pin:p})}catch{r={err:'net'}}
@@ -458,16 +483,18 @@ function App(el){
   el.addEventListener('drop',e=>{if(e.target.closest?.('[data-f]'))e.preventDefault()});
   el.addEventListener('keydown',e=>{const f=e.target.dataset&&e.target.dataset.f;if(e.key!=='Enter'||e.isComposing||e.keyCode===229)return;if(e.target.dataset?.n)return e.target.blur();if(!f)return;e.preventDefault();const[i,p]=f.split(','),n=el.querySelector(`[data-f="${+i+1},${p}"]`);n?n.focus():e.target.blur()});
   el.addEventListener('focusout',e=>{if(e.target.dataset?.f){clearTimeout(timer);timer=setTimeout(send,150)}});
-  const mark=()=>{const v=el.querySelector('.sv');if(v){v.textContent=svt();v.classList.toggle('on',!!S.st)}};
+  const mark=()=>{pill();const v=el.querySelector('.sv');if(v){v.textContent=svt();v.classList.toggle('on',!!S.st)}};
   const need=role=>{if(role===S.role)S.token='';go({s:'pick',need:role,pin:'',perr:'숫자를 다시 넣어 주세요. 적은 것은 그대로 있습니다',from:'',open:-1});el.querySelector('#pw')?.focus()};
-  const door=()=>{if(S.s==='door')return;const had=!!DOOR;DOOR='';LS.set('d','');go({s:'door',need:'',pin:'',perr:had?'숫자가 바뀌었습니다. 새 숫자를 넣어 주세요':'',from:'',open:-1,msg:''});el.querySelector('#pw')?.focus()};
+  const door=()=>{if(S.s==='door')return;const had=!!DOOR;DOOR='';LS.set('d','');LS.set('c','');go({s:'door',need:'',pin:'',perr:had?'숫자가 바뀌었습니다. 새 숫자를 넣어 주세요':'',from:'',open:-1,msg:''});el.querySelector('#pw')?.focus()};
   NET.grd='방금 고른 학년이 저장되지 않았습니다. 인터넷을 확인하고 다시 눌러 주세요.';
   NET.asg='방금 고른 목장이 저장되지 않았습니다. 인터넷을 확인하고 다시 눌러 주세요.';
   const gone=()=>{if(S.role==='목자'&&S.me>=0&&G[S.me]?.off){S.me=-1;mem();go({s:'pick',from:'',open:-1})}else if(S.s==='log'&&G[S.g]?.off)go(home());else draw()};
+  const show=m=>{if(m!==S.msg){S.msg=m;if(typing()){el.querySelector('.net')?.remove();if(m)el.insertAdjacentHTML('afterbegin',bar());mark()}else draw()}else mark()};
   return{gone,S,draw,typing,mem,home,door,
-    tell(x,role){if(S.s==='door')return;if(x==='door')return door();if(x==='role')return need(role);if(x==='key')return go({s:'wait',fail:'key'});
+    tell(x,role){if(S.s==='door')return;if(x==='door')return door();if(x==='role')return need(role);if(x==='key'){LS.set('c','');return go({s:'wait',fail:'key'})}
       S.st=x==='no'?'':x;const m=x==='off'?'off':x==='no'?'no':x==='ok'||x===''?'':S.msg;
-      if(m!==S.msg){S.msg=m;if(typing()){el.querySelector('.net')?.remove();if(m)el.insertAdjacentHTML('afterbegin',bar());mark()}else draw()}else mark()},
+      show(m)},
+    fresh(x){if(['door','wait'].includes(S.s))return;if(!S.st||S.st==='new')S.st=x==='new'?'new':'';show(x==='old'?S.msg||'old':x===''&&S.msg==='old'?'':S.msg)},
     start(){const g=Q.get('g');S.role=LS.get('role')||'목자';S.token=LS.get('token');S.me=S.role!=='목자'?-1:LS.get('me')!==''?+LS.get('me'):/^\d{1,2}$/.test(g||'')?+g:-1;
       if(!G[S.me]||G[S.me].off)S.me=-1;S.w=LAST;S.fail='';mem();go(S.role==='목자'&&S.me<0?{s:'pick'}:home())}};
 }
@@ -487,20 +514,25 @@ if(!INST.ios){const l=document.createElement('link');l.rel='manifest';l.href='ma
 
 const app=App(document.getElementById('W'));app.S.pc=innerWidth>=760;app.draw();
 const tell=(x,role)=>app.tell(x,role);
-let loaded=0,busy=false;
+let loaded=0,shown=false,busy=false,again=0;
+const later=ms=>{clearTimeout(again);again=setTimeout(()=>changing||app.typing()?later(3000):reload(true),ms)};
+function got(r){const last=app.S.w===LAST;take(r);loaded=r.more?0:Date.now();stash();
+  if(shown){if(last)app.S.w=LAST;app.fresh('');app.gone()}else{shown=true;app.start()}
+  if(Object.keys(pend).length)send();
+  if(r.more){app.fresh('new');later(0);return}
+  if(r.sync)call({op:'sync'}).then(x=>{if(x.ok&&x.changed)later(0)}).catch(()=>{})}
 async function reload(force){
   if(busy||(!force&&loaded&&Date.now()-loaded<60000))return;
   if(!KEY){app.S.s='wait';app.S.fail='key';app.draw();return}
   if(!DOOR){app.door();return}
-  busy=true;const n=seq+saved;
-  try{const r=await call({op:'load'});
+  busy=true;clearTimeout(again);const n=seq+saved;if(shown&&!loaded)app.fresh('new');
+  try{const r=await call({op:'load',quick:shown?0:1});
     if(!r.ok)throw r.err==='key'||r.err==='door'?r.err:'net';
-    if(loaded&&(n!==seq+saved||changing||app.typing())){busy=false;return}
-    const first=!loaded;take(r);loaded=Date.now();if(first)app.start();else app.gone();
-    if(first&&Object.keys(pend).length)send();
-  }catch(e){if(e==='door')app.door();else if(e==='key'||!loaded){app.S.s='wait';app.S.fail=e==='key'?'key':'net';app.draw()}}
+    if(shown&&(n!==seq+saved||changing||app.typing()))later(3000);else got(r);
+  }catch(e){if(e==='door')app.door();else if(e==='key'||!shown){if(e==='key')LS.set('c','');app.S.s='wait';app.S.fail=e==='key'?'key':'net';app.draw()}else if(!loaded){app.fresh('old');later(10000)}}
   busy=false;
 }
+if(unstash()){shown=true;app.start()}
 reload(true);
 setInterval(()=>{if(!document.hidden&&app.S.s!=='wait')reload()},300000);
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
